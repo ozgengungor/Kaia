@@ -281,6 +281,15 @@ nieuw) en de tekstsoorten wisselen (informatief, verhalend, betoog, nieuws,
 instructie, gedicht; korte teksten met tabellen, roosters en dienstregelingen).
 Alle vragen zijn ingedeeld op referentieniveau, net als die van dag 1–14.
 
+**Leren van fouten.** Gaat een vraag fout, dan geeft Mochi meer dan het goede
+antwoord: wat er misging in het antwoord van het kind (bijvoorbeeld "je vergat
+de t", "je antwoord is 10 keer te groot", met de verschillende letters
+gekleurd), de uitleg bij de vraag en een **regelkaart** met de regel,
+voorbeelden en een ezelsbruggetje (`mochi-uitleg.js`). Bij werkwoorden, woorden
+en rekenen kan het kind meteen **een vergelijkbare oefenvraag** doen; die telt
+niet mee voor de score. Na elk onderdeel staan de regels van de fouten nog eens
+onder "Dit neem je mee van vandaag".
+
 **Herhaling.** Wat fout ging bij werkwoorden, woorden of rekenen komt terug op
 een dag die minstens twee plandagen later is: maximaal twee per onderdeel,
 gemarkeerd met 🔁. Goed bij de herhaling: klaar. Weer fout: dan komt hij later
@@ -460,6 +469,7 @@ in `.env`. De API-sleutel heeft alleen de permissie *text-to-speech* nodig.
 | `spellen.js` | De logica van de spelletjes van groep 5. |
 | `werkplaats.js` | De logica van Knutselen: lessen, haakschema's, de teller en de voortgang. |
 | `mochi-niveaus.js` | Het referentieniveau van elke vraag van Mochi, met de descriptor uit het referentiekader. |
+| `mochi-uitleg.js` | De regelkaarten: uitleg, voorbeelden en ezelsbruggetjes die Mochi bij een fout laat zien. |
 | `niveaus.js` | Zoekt het niveau van een vraag op (voor de app en de ouderpagina). |
 | `toetstraining.js` | De logica van de toetstraining: dagen, woordrij, stopwatch, vragen en voortgang. |
 | `server.js` | Server voor lokaal draaien en deployen, met het API voor logboek, inloggen, koppelen en beheer. |

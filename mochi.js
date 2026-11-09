@@ -89,6 +89,13 @@ const MOCHI = {
   ],
   goed: ['Goed zo!', 'Helemaal goed!', 'Ja, precies!', 'Knap gedaan!', 'Top!'],
   fout: 'Bijna! Kijk maar even mee.',
+  // Na een fout: van fouten leer je het meest.
+  leerFout: [
+    'Fout? Prima, hier leer je van. Kijk even mee.',
+    'Bijna! Lees de regel hieronder, dan snap je hem.',
+    'Geeft niks. Juist van fouten leer je het meest.',
+    'Goed geprobeerd. Kijk wat er anders moest, en doe er nog één.'
+  ],
   klaar: {
     hoog: 'Wauw, bijna alles goed! Dit gaat echt de goede kant op.',
     midden: 'Netjes gedaan! Kijk nog even naar de uitleg bij wat fout ging.',

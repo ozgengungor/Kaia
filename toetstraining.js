@@ -275,19 +275,19 @@
     }
     if (id === 'werkwoorden') {
       return MOCHI_SPELLING.werkwoorden[dag].map((v) => ({
-        vorm: 'invul', label: 'Werkwoord', vraag: 'Schrijf het werkwoord in de goede vorm.', zin: v.zin, cue: `werkwoord: ${v.cue}`, goed: v.goed, uitleg: v.uitleg
+        vorm: 'invul', label: 'Werkwoord', soort: v.soort, vraag: 'Schrijf het werkwoord in de goede vorm.', zin: v.zin, cue: `werkwoord: ${v.cue}`, goed: v.goed, uitleg: v.uitleg
       }));
     }
     if (id === 'woorden') {
       return MOCHI_SPELLING.woorden[dag].map((v, i) => {
         const opties = schud([v.goed, ...v.fout], dag * 100 + i + 1);
-        return { vorm: 'mc', label: 'Spelling', vraag: 'Welk woord hoort op de puntjes?', zin: v.zin, opties, goed: opties.indexOf(v.goed), uitleg: v.uitleg };
+        return { vorm: 'mc', label: 'Spelling', soort: v.soort, vraag: 'Welk woord hoort op de puntjes?', zin: v.zin, opties, goed: opties.indexOf(v.goed), uitleg: v.uitleg };
       });
     }
     // rekenen
     return Rekensommen.vanDag(dag).map((s) => (s.opties
-      ? { vorm: 'mc', label: s.domein, vraag: s.vraag, opties: s.opties, goed: s.goed, uitleg: s.uitleg }
-      : { vorm: 'getal', label: s.domein, vraag: s.vraag, som: s, voor: s.voor, na: s.na, uitleg: s.uitleg }));
+      ? { vorm: 'mc', label: s.domein, domein: s.domein, maker: s.maker, vraag: s.vraag, opties: s.opties, goed: s.goed, uitleg: s.uitleg }
+      : { vorm: 'getal', label: s.domein, domein: s.domein, maker: s.maker, vraag: s.vraag, som: s, voor: s.voor, na: s.na, uitleg: s.uitleg }));
   }
 
   /* ---------- Herhaling ---------- */
@@ -324,10 +324,136 @@
       .filter(Boolean);
   }
 
+  /* ---------- Leren van een fout ---------- */
+  // Bij een fout legt Mochi meer uit dan alleen het goede antwoord: wat er
+  // misging in jouw antwoord, de regel erachter (mochi-uitleg.js), en je kunt
+  // meteen een vergelijkbare oefenvraag doen. Die telt niet mee voor je score.
+
+  function regelkaartVoor(v) {
+    if (typeof MOCHI_REGELS === 'undefined') return null;
+    const id = onderdeel.id;
+    if (id === 'werkwoorden' || id === 'woorden') return MOCHI_REGELS[id][v.soort] || null;
+    if (id === 'rekenen') {
+      const label = typeof Niveaus !== 'undefined' ? Niveaus.van('rekenen', v.bron.dag, v.bron.nr) : null;
+      if (!label) return null;
+      if (label.laag === 'weten_waarom') return MOCHI_REGELS.rekenen.waarom;
+      return MOCHI_REGELS.rekenen[MOCHI_REKENKAART_BIJ[label.sub]] || null;
+    }
+    const naam = v.vaardigheid || v.label || '';
+    const gevonden = MOCHI_LEESKAART_BIJ.find(([patroon]) => patroon.test(naam));
+    return gevonden ? MOCHI_REGELS.lezen[gevonden[1]] : null;
+  }
+
+  function kaartHtml(k) {
+    const lijst = (items) => `<ul>${items.map((x) => `<li>${escapeHtml(x)}</li>`).join('')}</ul>`;
+    return `<details class="m-regel" open>
+        <summary>📘 ${escapeHtml(k.titel)}</summary>
+        <p>${escapeHtml(k.regel)}</p>
+        ${k.stappen ? lijst(k.stappen) : ''}
+        ${k.voorbeelden ? `<p class="m-regel-kop">Voorbeelden</p>${lijst(k.voorbeelden)}` : ''}
+        ${k.truc ? `<p class="m-regel-truc">💡 ${escapeHtml(k.truc)}</p>` : ''}
+      </details>`;
+  }
+
+  // Het stuk dat verschilt tussen twee woorden, gemarkeerd: ver<mark>d</mark>.
+  function markeerVerschil(woord, ander) {
+    const a = String(woord), b = String(ander);
+    let begin = 0;
+    while (begin < a.length && begin < b.length && a[begin].toLowerCase() === b[begin].toLowerCase()) begin++;
+    let eind = 0;
+    while (eind < a.length - begin && eind < b.length - begin
+      && a[a.length - 1 - eind].toLowerCase() === b[b.length - 1 - eind].toLowerCase()) eind++;
+    // Ontbreekt er bij dit woord iets (tomaten tegenover tommaten)? Markeer dan de letter ervoor.
+    if (a.length - eind <= begin && begin > 0) begin -= 1;
+    const midden = a.slice(begin, Math.max(begin, a.length - eind));
+    return `${escapeHtml(a.slice(0, begin))}<mark>${escapeHtml(midden)}</mark>${escapeHtml(a.slice(begin + midden.length))}`;
+  }
+
+  function diagnoseWerkwoord(gegeven, juist, soortWw) {
+    const g = normaliseer(gegeven);
+    const j = normaliseer(juist);
+    if (!g) return '';
+    const laatste = (w) => w.slice(-1);
+    if (soortWw === 'vt-sterk' && /(dt|de|te|den|ten)$/.test(g) && !/(de|te|den|ten)$/.test(j)) {
+      return 'Dit is een sterk werkwoord: de klinker verandert (vinden → vond). Er komt dan geen -de, -te of extra t achter.';
+    }
+    if (g + 't' === j) return 'Je vergat de t aan het eind. Kijk wie het onderwerp is: bij hij, zij, het, u of één persoon of ding komt er stam + t (ook bij jij vóór het werkwoord).';
+    if (g === j + 't') return 'Je schreef een t te veel. Bij ik, en als jij of je áchter het werkwoord staat, schrijf je alleen de stam.';
+    if (g.length === j.length && g.slice(0, -1) === j.slice(0, -1) && /[dt]/.test(laatste(g)) && /[dt]/.test(laatste(j))) {
+      return "Je verwisselde de d en de t aan het eind. Is het een persoonsvorm (nu: hij verhuist) of een voltooid deelwoord (met heeft of is: hij is verhuisd)? Bij het deelwoord kies je met 't kofschip.";
+    }
+    if (/(dd|tt)(e|en)$/.test(j) && (g === j.replace(/(dd)(e|en)$/, 'd$2') || g === j.replace(/(tt)(e|en)$/, 't$2'))) {
+      return 'Je schreef maar één d of t. De stam eindigt al op een d of t, en daar komt -de of -te achter: dan krijg je er twee.';
+    }
+    if (j === g + 'e') return 'Er moet nog een -e achter: het woord staat vóór een zelfstandig naamwoord en zegt er iets over (de verbrande taart).';
+    if (g === j + 'e' || g === j + 'n') return 'Er komt hier niets achter. Kijk nog eens naar het onderwerp en de tijd.';
+    if (g.length === j.length && g.slice(0, -2) === j.slice(0, -2) && /^[dt]e$/.test(g.slice(-2)) && /^[dt]e$/.test(j.slice(-2))) {
+      return "-de of -te? Eindigt de stam op een letter uit 't kofschip (t, k, f, s, ch, p), dan -te. Anders -de. Kijk naar het hele werkwoord: verhuizen heeft een z, dus verhuisde.";
+    }
+    return '';
+  }
+
+  function diagnoseSom(gegeven, antwoord) {
+    const g = Rekensommen.leesGetal(gegeven);
+    if (g === null) return 'Typ alleen een getal, met een komma als dat nodig is (zoals 2,5).';
+    const zelfde = (x, y) => Math.abs(x - y) < 1e-6 * Math.max(1, Math.abs(y));
+    for (const f of [10, 100, 1000]) {
+      if (zelfde(g, antwoord * f)) return `Je antwoord is ${f} keer te groot. Kijk naar de komma, of naar de eenheid (bijvoorbeeld cm en m, gram en kilo).`;
+      if (zelfde(g, antwoord / f)) return `Je antwoord is ${f} keer te klein. Kijk naar de komma, of naar de eenheid (bijvoorbeeld cm en m, gram en kilo).`;
+    }
+    if (antwoord !== 0 && zelfde(g, -antwoord)) return 'Je antwoord heeft het verkeerde teken: let op plus en min.';
+    if (antwoord !== 0 && Math.abs(g - antwoord) <= Math.abs(antwoord) * 0.05) return 'Je zat er dichtbij. Reken het nog eens precies na, of kijk of je goed hebt afgerond.';
+    return '';
+  }
+
+  // Wat ging er mis in jouw antwoord? (HTML; leeg als er niets bijzonders te zeggen is.)
+  function diagnose(v, gegeven) {
+    if (onderdeel.id === 'werkwoorden') {
+      const juist = [].concat(v.goed)[0];
+      const zin = diagnoseWerkwoord(gegeven, juist, v.soort);
+      return `Jij schreef <b>${markeerVerschil(gegeven, juist)}</b>, het goede antwoord is <b>${markeerVerschil(juist, gegeven)}</b>.${zin ? ` ${escapeHtml(zin)}` : ''}`;
+    }
+    if (onderdeel.id === 'woorden') {
+      const juist = v.opties[v.goed];
+      return `Jij koos <b>${markeerVerschil(gegeven, juist)}</b>, maar het is <b>${markeerVerschil(juist, gegeven)}</b>. Kijk naar het gekleurde stukje.`;
+    }
+    if (onderdeel.id === 'rekenen' && v.vorm === 'getal') return escapeHtml(diagnoseSom(gegeven, v.som.antwoord));
+    return '';
+  }
+
+  // Een vergelijkbare vraag uit een andere dag: zelfde soort zin of woord,
+  // of bij rekenen dezelfde soort som met andere getallen. Liefst van een dag
+  // die al geweest is, zodat er niets van later wordt weggegeven.
+  function vergelijkbaar(v) {
+    const id = onderdeel.id;
+    if (!HERHAAL.has(id)) return null;
+    const anders = Array.from({ length: MOCHI.dagen }, (_, d) => d).filter((d) => d !== v.bron.dag);
+    const eerder = anders.filter((d) => d < dagNr);
+    const kandidaten = [];
+    for (const d of eerder.length >= 3 ? eerder : anders) {
+      if (id === 'rekenen') {
+        Rekensommen.vanDag(d).forEach((s, i) => {
+          if (s.domein === v.domein && s.maker.lijst === v.maker.lijst && s.maker.index === v.maker.index) kandidaten.push([d, i]);
+        });
+      } else {
+        MOCHI_SPELLING[id][d].forEach((x, i) => {
+          if (x.soort === v.soort && x.goed !== [].concat(v.goed)[0] && x.goed !== (v.opties && v.opties[v.goed])) kandidaten.push([d, i]);
+        });
+      }
+    }
+    if (!kandidaten.length) return null;
+    const [d, i] = kandidaten[Math.floor(Math.random() * kandidaten.length)];
+    const nieuw = maakVragen(id, d)[i];
+    return nieuw ? { ...nieuw, label: `✏️ Oefenvraag · ${nieuw.label}`, oefen: true, bron: { dag: d, nr: i } } : null;
+  }
+
+  const telt = (i) => !vragen[i].oefen;   // oefenvragen tellen niet mee voor de score
+
   /* ---------- Vragen ---------- */
 
   function tekenStippen() {
     $('#m-stippen').innerHTML = vragen.map((_, i) => {
+      if (!telt(i)) return '';
       const a = antwoorden[i];
       return `<span class="stip ${a ? (a.goed ? 'goed' : 'fout') : i === vraagNr ? 'nu' : ''}"></span>`;
     }).join('');
@@ -339,7 +465,10 @@
     nagekeken = false;
     tekenStippen();
     panda('#panda-oefen', 'denk');
-    if (vraagNr > 0) zeg(vraagNr === vragen.length - 1 ? 'De laatste! Je kunt het.' : `Vraag ${vraagNr + 1} van ${vragen.length}.`);
+    const totaal = vragen.filter((_, i) => telt(i)).length;
+    const nummer = vragen.slice(0, vraagNr + 1).filter((x) => !x.oefen).length;
+    if (v.oefen) zeg('Een oefenvraag van dezelfde soort. Die telt niet mee, dus probeer het gewoon!');
+    else if (vraagNr > 0) zeg(nummer === totaal ? 'De laatste! Je kunt het.' : `Vraag ${nummer} van ${totaal}.`);
 
     let context = '';
     if (v.lade) {
@@ -374,7 +503,8 @@
       <h2 class="vraag">${escapeHtml(v.vraag)}</h2>
       ${antwoord}
       <div class="feedback" id="m-feedback" hidden>
-        <div class="feedback-tekst"><p class="feedback-kop" id="m-feedback-kop"></p><p class="feedback-uitleg" id="m-feedback-uitleg"></p></div>
+        <div class="feedback-tekst"><p class="feedback-kop" id="m-feedback-kop"></p><p class="m-diagnose" id="m-diagnose" hidden></p><p class="feedback-uitleg" id="m-feedback-uitleg"></p></div>
+        <div id="m-les"></div>
       </div>`;
 
     const knop = $('#m-knop');
@@ -429,12 +559,12 @@
       veld.classList.add(goed ? 'is-goed' : 'is-fout');
     }
     antwoorden[vraagNr] = { goed, gegeven: v.vorm === 'mc' ? v.opties[keuze] : keuze, juist: v.vorm === 'mc' ? v.opties[v.goed] : juist };
-    if (HERHAAL.has(onderdeel.id)) {
+    if (HERHAAL.has(onderdeel.id) && !v.oefen) {
       if (!goed) onthoudFout(onderdeel.id, v.bron.dag, v.bron.nr);
       else if (v.herhaling) vergeetFout(onderdeel.id, v.bron.dag, v.bron.nr);
     }
     const label = typeof Niveaus !== 'undefined' ? Niveaus.van(onderdeel.id, v.bron.dag, v.bron.nr) : null;
-    Logboek.antwoord({
+    if (!v.oefen) Logboek.antwoord({
       wie: 'mochi', onderdeel: onderdeel.id, titel: onderdeel.titel, sessie, dag: v.bron.dag, nr: v.bron.nr,
       ...(v.herhaling ? { herhaling: 1 } : {}),
       ...(label ? { niveau: label.niveau, rk: label.domein } : {}),
@@ -445,11 +575,31 @@
     const fb = $('#m-feedback');
     fb.hidden = false;
     fb.className = `feedback ${goed ? 'goed' : 'fout'}`;
-    $('#m-feedback-kop').textContent = goed ? kies(MOCHI.goed) : (juist ? `Het goede antwoord is: ${juist}` : MOCHI.fout);
+    $('#m-feedback-kop').textContent = goed
+      ? (v.oefen ? 'Goed zo, nu snap je hem!' : kies(MOCHI.goed))
+      : (juist ? `Het goede antwoord is: ${juist}` : MOCHI.fout);
     $('#m-feedback-uitleg').textContent = v.uitleg;
     panda('#panda-oefen', goed ? 'juich' : 'troost');
-    zeg(goed ? kies(MOCHI.goed) : MOCHI.fout);
+    zeg(goed ? kies(MOCHI.goed) : kies(MOCHI.leerFout));
     tekenStippen();
+
+    if (!goed) {
+      const wat = diagnose(v, v.vorm === 'mc' ? v.opties[keuze] : keuze);
+      $('#m-diagnose').innerHTML = wat;
+      $('#m-diagnose').hidden = !wat;
+      const kaart = regelkaartVoor(v);
+      const oefen = v.oefen ? null : vergelijkbaar(v);
+      $('#m-les').innerHTML = `${kaart ? kaartHtml(kaart) : ''}${oefen ? '<button type="button" class="m-oefen-knop" id="m-oefen-knop">✏️ Oefen er nog één van deze soort</button>' : ''}`;
+      if (oefen) {
+        $('#m-oefen-knop').addEventListener('click', (e) => {
+          vragen.splice(vraagNr + 1, 0, oefen);
+          e.currentTarget.disabled = true;
+          e.currentTarget.textContent = '✓ Die komt hierna';
+          $('#m-knop').textContent = 'Naar de oefenvraag →';
+          $('#m-knop').focus();
+        });
+      }
+    }
 
     const knop = $('#m-knop');
     knop.disabled = false;
@@ -458,21 +608,26 @@
   }
 
   function tekenScore() {
-    const goed = antwoorden.filter((a) => a.goed).length;
-    bewaarResultaat({ goed, van: vragen.length });
-    const deel = goed / vragen.length;
+    const tellers = vragen.map((_, i) => i).filter(telt);
+    const goed = tellers.filter((i) => antwoorden[i] && antwoorden[i].goed).length;
+    const van = tellers.length;
+    bewaarResultaat({ goed, van });
+    const deel = goed / van;
     const stemming = deel >= 0.8 ? 'hoog' : deel >= 0.5 ? 'midden' : 'laag';
     panda('#panda-oefen', stemming === 'laag' ? 'troost' : 'juich');
     zeg(MOCHI.klaar[stemming]);
-    $('#m-stippen').innerHTML = antwoorden.map((a) => `<span class="stip ${a.goed ? 'goed' : 'fout'}"></span>`).join('');
+    $('#m-stippen').innerHTML = tellers.map((i) => `<span class="stip ${antwoorden[i].goed ? 'goed' : 'fout'}"></span>`).join('');
+    // De regels die bij de fouten horen, één keer elk: om nog even naar te kijken.
+    const kaarten = [...new Set(tellers.filter((i) => !antwoorden[i].goed).map((i) => regelkaartVoor(vragen[i])).filter(Boolean))];
     $('#m-kaart').innerHTML = `
-      <p class="m-score"><b>${goed}</b> van de ${vragen.length} goed</p>
-      <ol class="m-overzicht">${antwoorden.map((a, i) => `
+      <p class="m-score"><b>${goed}</b> van de ${van} goed</p>
+      <ol class="m-overzicht">${tellers.map((i) => { const a = antwoorden[i]; return `
         <li class="${a.goed ? 'is-goed' : 'is-fout'}">
           <span>${a.goed ? '✅' : '❌'}</span>
           <span>${escapeHtml(vragen[i].zin || vragen[i].vraag)}${a.goed ? '' : `<br><small>Jij: <s>${escapeHtml(String(a.gegeven))}</s> · goed: <b>${escapeHtml(String(a.juist))}</b></small>`}</span>
-        </li>`).join('')}
-      </ol>`;
+        </li>`; }).join('')}
+      </ol>
+      ${kaarten.length ? `<div class="m-leerpunten"><h3>Dit neem je mee van vandaag</h3>${kaarten.map((k) => kaartHtml(k).replace('<details class="m-regel" open>', '<details class="m-regel">')).join('')}</div>` : ''}`;
     naHetOnderdeel();
   }
 
