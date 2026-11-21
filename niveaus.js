@@ -23,6 +23,13 @@ const Niveaus = (() => {
 
   function rekenen(n, dag, nr, t) {
     const domeinen = Object.keys(n.rekenen);
+    // Is rekensommen.js geladen, vraag dan gewoon welke maker deze som maakte
+    // (vanaf 16 november is niet elke dag even lang). Alleen niet voor de
+    // antwoorden van vóór 25 oktober: toen was de indeling anders.
+    if (typeof Rekensommen !== 'undefined' && (!t || Date.parse(t) >= REKENEN_16_VANAF || nr >= domeinen.length)) {
+      const som = Rekensommen.vanDag(dag)[nr];
+      return som && n.rekenen[som.domein] ? n.rekenen[som.domein][som.maker.lijst][som.maker.index] || null : null;
+    }
     const zestien = nr >= domeinen.length || !t || Date.parse(t) >= REKENEN_16_VANAF;
     const i = zestien ? Math.floor(nr / 2) : nr;
     const lijst = zestien && nr % 2 === 1 ? 'iep' : 'makers';

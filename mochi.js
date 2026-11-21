@@ -54,8 +54,8 @@ const MOCHI = {
       tip: 'Elke keer dezelfde stappen: 1. Welke tijd is het (nu, vroeger, of met hebben/zijn)? 2. Wat is de stam? 3. Dan pas: d, t, dt, de of te?'
     },
     {
-      id: 'rekenen', titel: 'Rekenen', emoji: '🧮', toets: 'Rekenen-wiskunde', uitslag: 'C', minuten: 16,
-      uitleg: 'Zestien sommen: uit elk deel van de rekentoets een gewone en een pittige IEP-som.',
+      id: 'rekenen', titel: 'Rekenen', emoji: '🧮', toets: 'Rekenen-wiskunde', uitslag: 'C', minuten: 13,
+      uitleg: 'Twaalf sommen: uit elk deel van de rekentoets een pittige IEP-som, en uit vier delen ook een gewone. Plus soms een herhaling.',
       tip: 'Schrijf tussenstappen op een kladblaadje, net als bij de echte toets. Lees aan het eind de vraag nog een keer: wat moest je ook alweer uitrekenen?'
     },
     {

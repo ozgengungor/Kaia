@@ -997,8 +997,14 @@ const Rekensommen = (() => {
       const index = (dagNr + i) % domein.iep.length;
       return { domein: domein.naam, iep: true, maker: { lijst: 'iep', index }, ...domein.iep[index](rIep, dagNr < 7 ? 2 : 3) };
     });
-    return gewoon.flatMap((som, i) => [som, iep[i]]);
+    // Vanaf dag 28 (16 november) zijn het er minder: elke dag alle acht
+    // IEP-sommen, maar van de gewone sommen om de dag de helft (wisselend per
+    // domein). Zo blijven er 12 nieuwe sommen over; met de herhalingen erbij
+    // hooguit 14. Eerdere dagen blijven precies zoals ze waren.
+    const houdGewoon = (i) => dagNr < MINDER_VANAF || (dagNr + i) % 2 === 0;
+    return gewoon.flatMap((som, i) => (houdGewoon(i) ? [som, iep[i]] : [iep[i]]));
   }
+  const MINDER_VANAF = 27;   // dag-index 27 = 16 november 2026
 
   // Een getypt antwoord lezen: "3,5", "3.5", "4.678", "€ 12,50" en "−7" mogen.
   function leesGetal(tekst) {

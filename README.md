@@ -302,7 +302,7 @@ De ouderpagina laat herhalingen in de foutenlijst zien, en het rooster per week.
 | 2 | 🗣️ Hardop lezen | Technisch lezen tekst | A | 2 min | De tekst van de dag hardop voorlezen met een stopwatch, en zeggen hoe het ging. |
 | 3 | 🔍 Vragen bij de tekst | Begrijpend lezen | B | 7 min | Zes vragen over diezelfde tekst; de laatste drie op IEP-niveau (verbanden over alinea's heen, tekststructuur, standpunt, "klopt NIET"). |
 | 4 | ✍️ Werkwoorden | Spelling werkwoorden | C | 11 min | Twaalf zinnen met het werkwoord in de goede vorm; de laatste zes vol instinkers. |
-| 5 | 🧮 Rekenen | Rekenen-wiskunde | C | 16 min | Zestien sommen: per domein een gewone en een IEP-som. |
+| 5 | 🧮 Rekenen | Rekenen-wiskunde | C | 13 min | Tot en met 15 november zestien sommen (per domein een gewone en een IEP-som); vanaf 16 november twaalf: alle acht IEP-sommen en om de dag de helft van de gewone. Met herhalingen hooguit 14. |
 | 6 | 📰 Korte teksten | Begrijpend lezen (2012) | C | 5 min | Twee korte teksten (advertentie, recept, bericht, ...) met elk twee vragen. |
 | 7 | 🔤 Woorden spellen | Spelling woorden | B | 5 min | Tien woorden: kies de goede schrijfwijze; de laatste vijf moeilijker. |
 
