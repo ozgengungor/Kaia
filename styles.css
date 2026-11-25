@@ -467,6 +467,70 @@ body.groep-mochi .balk { background: rgba(242,247,242,.92); }
 .m-overzicht small { color: var(--inkt-zacht); }
 #scherm-m-oefen .onderbalk { gap: 10px; }
 
+/* ---------- Werkwoordenjacht (werkwoordspel.js) ---------- */
+.ws-ingang, .ws-mix, .ws-soort {
+  width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; text-align: left;
+  background: var(--papier); border: 3px solid var(--rand); border-radius: var(--radius); padding: 12px 16px;
+  font: inherit; color: var(--inkt); cursor: pointer; box-shadow: var(--schaduw);
+}
+.ws-ingang { margin: 0 0 22px; border-color: var(--oranje); background: linear-gradient(100deg, var(--oranje-licht), var(--papier) 70%); }
+.ws-ingang:hover, .ws-mix:hover, .ws-soort:hover { border-color: #3f9c8a; }
+.ws-ingang-emoji { font-size: 2rem; }
+.ws-ingang-tekst, .ws-soort-tekst { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.ws-ingang-tekst b, .ws-soort-tekst b { font-size: 1.08rem; }
+.ws-ingang-tekst small, .ws-soort-tekst small { color: var(--inkt-zacht); font-size: .9rem; }
+.ws-ingang-pijl { font-size: 1.4rem; font-weight: 800; color: var(--groen-diep); }
+.ws-record-regel { margin: -4px 0 14px; color: var(--inkt-zacht); }
+.ws-record-regel b { color: var(--groen-diep); }
+.ws-mix { border-color: var(--groen); background: var(--groen-licht); padding: 16px; }
+.ws-soort-emoji { font-size: 1.7rem; }
+.ws-soorten { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 10px; }
+.ws-soort { grid-template-columns: auto 1fr auto; grid-template-rows: auto auto; row-gap: 6px; }
+.ws-soort .ws-soort-emoji { grid-row: span 2; }
+.ws-soort .ws-meter { grid-column: 2; }
+.ws-soort .ws-soort-stand { grid-column: 3; grid-row: 1 / span 2; font-weight: 800; font-size: .95rem; white-space: nowrap; color: var(--inkt-zacht); }
+.ws-meter { display: block; height: 8px; border-radius: 99px; background: var(--creme-diep); overflow: hidden; }
+.ws-meter > span { display: block; height: 100%; border-radius: inherit; background: var(--inkt-zacht); transition: width .4s; }
+.ws-soort.is-zwak { border-color: #efb3b1; }
+.ws-soort.is-zwak .ws-meter > span { background: var(--rood); }
+.ws-soort.is-zwak .ws-soort-stand { color: var(--rood); }
+.ws-soort.is-bijna .ws-meter > span { background: var(--oranje); }
+.ws-soort.is-sterk .ws-meter > span { background: var(--groen); }
+.ws-soort.is-sterk .ws-soort-stand { color: var(--groen-diep); }
+
+.ws-balk { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 10px; }
+.ws-reeks { font-weight: 800; color: var(--oranje); }
+.ws-reeks.is-heet { animation: ws-gloei 1.2s ease-in-out infinite; }
+.ws-reeks b { background: var(--oranje); color: #fff; border-radius: 8px; padding: 0 6px; }
+.ws-punten { margin-left: auto; font-family: 'Baloo 2', sans-serif; font-size: 1.3rem; }
+.ws-punten b { color: var(--groen-diep); }
+.ws-kaart-kop { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 6px; }
+.ws-terug { background: var(--oranje-licht); color: #9a5a12; }
+#ws-kaart .invul-zin { font-size: 1.2em; }
+#ws-kaart .invul-cue { margin-top: 2px; }
+.ws-opties { margin-top: 14px; }
+.ws-opties .optie { font-size: 1.15rem; }
+.m-gat.is-goed { border-color: var(--groen); color: var(--groen-diep); font-weight: 800; }
+.m-gat.is-fout { border-color: var(--rood); color: var(--rood); font-weight: 800; }
+#ws-hint { margin-top: 14px; }
+#ws-hint-tekst ol { margin: 0 0 6px; padding-left: 1.3em; }
+#ws-hint-tekst small { color: var(--inkt-zacht); }
+#ws-feedback { flex-wrap: wrap; }
+#ws-feedback > .feedback-tekst { flex: 1 1 100%; }
+#ws-les { flex: 1 1 100%; }
+#ws-les:empty { display: none; }
+.ws-komt-terug { margin: 10px 0 0; font-weight: 700; }
+.ws-pop { display: inline-block; margin-left: 6px; color: var(--groen-diep); animation: ws-pop .6s cubic-bezier(.3,1.6,.5,1); }
+.ws-sterren { text-align: center; font-size: 2.6rem; margin: 0; letter-spacing: .1em; }
+.ws-ster-leeg { color: var(--rand); }
+.ws-record, .ws-record-oud, .ws-alles-goed { text-align: center; margin: 0 0 12px; }
+.ws-record { font-weight: 800; color: var(--groen-diep); font-size: 1.15rem; }
+.ws-record-oud { color: var(--inkt-zacht); }
+@keyframes ws-pop { from { transform: scale(0) translateY(8px); opacity: 0; } }
+@keyframes ws-gloei { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .ws-reeks.is-heet, .ws-pop { animation: none; } }
+@media (max-width: 760px) { #scherm-ws-spel .onderbalk { flex-direction: column-reverse; } }
+
 /* ---------- Kiezen: lezen, spelling of taal ---------- */
 .modus-keuze { display: flex; gap: 12px; margin: 22px 0 4px; }
 .modus-knop {

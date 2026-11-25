@@ -394,6 +394,12 @@
 
     <h1 class="titel">Op weg naar de IEP-toets</h1>
     <p class="ondertitel" id="m-ondertitel"></p>
+
+    <button type="button" class="ws-ingang" id="m-naar-spel">
+      <span class="ws-ingang-emoji">🎯</span>
+      <span class="ws-ingang-tekst"><b>Werkwoordenjacht</b><small>Extra oefenen: word of wordt, -de of -te, d of dt. Zo vaak als je wilt.</small></span>
+      <span class="ws-ingang-pijl">→</span>
+    </button>
     <div class="m-weken" id="m-dagen"></div>
 
     <h2 class="regel-kop">Zo gaat het tot nu toe</h2>
@@ -438,6 +444,49 @@
     </div>
   </section>
 
+  <!-- ================= WERKWOORDENJACHT: KIEZEN ================= -->
+  <section class="scherm" id="scherm-ws-start">
+    <button class="terugknop" id="ws-naar-mochi">← Terug naar alle dagen</button>
+    <div class="welkom">
+      <div class="panda panda-groot" id="ws-panda-start"></div>
+      <div class="bubbel bubbel-links"><p id="ws-welkom"></p></div>
+    </div>
+    <h1 class="titel">🎯 Werkwoordenjacht</h1>
+    <p class="ondertitel">Twaalf zinnen, steeds drie keuzes die hetzelfde klinken. Drie goed op rij: dubbele punten. Zes op rij: driedubbel!</p>
+    <p class="ws-record-regel" id="ws-record"></p>
+
+    <button type="button" class="ws-mix" id="ws-mix">
+      <span class="ws-soort-emoji">🎯</span>
+      <span class="ws-soort-tekst"><b>Slimme mix</b><small id="ws-mix-uitleg"></small></span>
+      <span class="ws-ingang-pijl">→</span>
+    </button>
+
+    <h2 class="regel-kop">Of oefen één soort</h2>
+    <div class="ws-soorten" id="ws-soorten"></div>
+  </section>
+
+  <!-- ================= WERKWOORDENJACHT: SPELEN ================= -->
+  <section class="scherm" id="scherm-ws-spel">
+    <div class="vragen-kop">
+      <button class="terugknop" id="ws-stop">← Stoppen</button>
+      <div class="stippen" id="ws-stippen" aria-label="Hoe ver je bent"></div>
+    </div>
+    <div class="coach-strook">
+      <div class="panda panda-klein" id="ws-panda"></div>
+      <div class="bubbel"><p id="ws-praatje" aria-live="polite"></p></div>
+    </div>
+    <div class="ws-balk">
+      <span class="label" id="ws-soort-label"></span>
+      <span class="ws-reeks" id="ws-reeks" aria-live="polite"></span>
+      <span class="ws-punten">⭐ <b id="ws-punten">0</b></span>
+    </div>
+    <div class="vraag-kaart" id="ws-kaart"></div>
+    <div class="onderbalk">
+      <button class="grote-knop knop-grijs" id="ws-knop-2" hidden>Andere soort kiezen</button>
+      <button class="grote-knop" id="ws-knop" hidden>Volgende zin →</button>
+    </div>
+  </section>
+
 </main>
 
 <script src="exercises.js"></script>
@@ -466,5 +515,6 @@
 <script src="spellen.js"></script>
 <script src="werkplaats.js"></script>
 <script src="toetstraining.js"></script>
+<script src="werkwoordspel.js"></script>
 </body>
 </html>

@@ -201,7 +201,7 @@
   const ONDERDEEL_NAAM = {
     kaia: { lezen: 'Begrijpend lezen', spelling: 'Spelling', taal: 'Taalverzorging', dictee: 'Dictee' },
     pluis: { klank: 'Wortelkeuze', bouw: 'Woordbouwer', flits: 'Flitswoord', luister: 'Luisterwoord', dictee: 'Dictee' },
-    mochi: Object.fromEntries(MOCHI.onderdelen.map((o) => [o.id, `${o.emoji} ${o.titel}`]))
+    mochi: { ...Object.fromEntries(MOCHI.onderdelen.map((o) => [o.id, `${o.emoji} ${o.titel}`])), werkwoordspel: '🎯 Werkwoordenjacht (spel)' }
   };
   const naamVan = (wie, id) => (ONDERDEEL_NAAM[wie] && ONDERDEEL_NAAM[wie][id]) || id;
 

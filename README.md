@@ -344,6 +344,36 @@ ziet hier niets van.
 
 Mochi leest niets voor: bij lezen hoort het kind zelf te lezen.
 
+### Werkwoordenjacht: extra oefenen met werkwoorden
+
+Op het startscherm van Mochi staat een knop naar de **🎯 Werkwoordenjacht**
+(`werkwoordspel.js`), een spel om los van het dagplan zo vaak te oefenen als
+het kind wil. Een ronde is twaalf zinnen; bij elke zin kiest het kind uit drie
+vormen die (bijna) hetzelfde klinken, zoals op de IEP-toets: *wordt / word /
+wort*, *meldde / melde / meldte*, *afgebrande / afgebrand / afgebrante*.
+
+- **Punten en reeks.** Goed is 10 punten; na drie goed op rij ×2, na zes ×3.
+  Het record wordt bewaard. Met het 💡 stappenplan erbij krijg je de helft van
+  de punten, maar blijft je reeks staan.
+- **Leren van een fout.** Mochi laat zien wat er anders is, met de uitleg bij
+  de zin en de regelkaart (dezelfde als in de toetstraining). De zin komt drie
+  zinnen later terug; de ronde is pas klaar als alles een keer goed is
+  gegaan. Alleen de eerste poging telt.
+- **Slimme mix of één soort.** Er zijn acht soorten (tegenwoordige tijd,
+  instinkers, -de/-te, dubbele d of t, sterke werkwoorden, voltooid
+  deelwoord, deelwoord met -e, Engelse werkwoorden), elk met een balkje van
+  de laatste 20 antwoorden. De slimme mix kiest vaker uit wat het minst goed
+  gaat, neemt de zinnen mee die hier eerder fout gingen, en vrijwel altijd
+  de werkwoordzinnen die bij Mochi fout gingen en nog niet hersteld zijn.
+
+De zinnen zijn de werkwoordzinnen van Mochi, alleen van dagen die al geweest
+zijn, dus er wordt niets van later weggegeven. De twee foute keuzes maakt het
+spel zelf (`WerkwoordVarianten` bovenin `werkwoordspel.js`). Zinnen waar het
+niet om d, t of dt gaat (*gestreken*, *zij liepen*, *ik bijt*) doen niet mee:
+dat zijn er ongeveer 100 van de 908. De antwoorden gaan naar het logboek; op
+de ouderpagina staan ze bij Mochi als "🎯 Werkwoordenjacht (spel)", los van
+het onderdeel Werkwoorden.
+
 ## Voor ouders: wat is er geoefend?
 
 Elk antwoord dat een kind geeft (bij Kaia, Pluis en Mochi) gaat naar de server:
@@ -447,7 +477,7 @@ in `.env`. De API-sleutel heeft alleen de permissie *text-to-speech* nodig.
 
 | Bestand | Wat het doet |
 | --- | --- |
-| `index.html` | Alle schermen: groep kiezen, de zes van groep 8, de vier van groep 5, de twee van Knutselen en de drie van de toetstraining. |
+| `index.html` | Alle schermen: groep kiezen, de zes van groep 8, de vier van groep 5, de twee van Knutselen, de drie van de toetstraining en de twee van de Werkwoordenjacht. |
 | `styles.css` | Alle opmaak. |
 | `exercises.js` | **Alle leesteksten**, hardcoded in één array. |
 | `spelling.js` | **Alle spellingregels**, in dezelfde stijl. |
@@ -472,6 +502,7 @@ in `.env`. De API-sleutel heeft alleen de permissie *text-to-speech* nodig.
 | `mochi-uitleg.js` | De regelkaarten: uitleg, voorbeelden en ezelsbruggetjes die Mochi bij een fout laat zien. |
 | `niveaus.js` | Zoekt het niveau van een vraag op (voor de app en de ouderpagina). |
 | `toetstraining.js` | De logica van de toetstraining: dagen, woordrij, stopwatch, vragen en voortgang. |
+| `werkwoordspel.js` | De Werkwoordenjacht: een spel met de werkwoordzinnen van Mochi, met zelfgemaakte foute keuzes. |
 | `server.js` | Server voor lokaal draaien en deployen, met het API voor logboek, inloggen, koppelen en beheer. |
 | `profiel.js` | Wie oefent er: de tablet koppelen aan een gezin en het kind kiezen; voortgang per kind. |
 | `logboek.js` | Stuurt elk antwoord (met wachtrij) naar de server. |

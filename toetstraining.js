@@ -842,5 +842,10 @@
   });
 
   // huidigeVraag is alleen om te lezen (handig bij het testen).
-  window.Mochi = { toonStart, huidigeVraag: () => (soort === 'vragen' ? vragen[vraagNr] : null) };
+  window.Mochi = {
+    toonStart,
+    huidigeVraag: () => (soort === 'vragen' ? vragen[vraagNr] : null),
+    // Voor de Werkwoordenjacht (werkwoordspel.js): dezelfde uitleg bij een fout.
+    hulp: { kaartHtml, markeerVerschil, diagnoseWerkwoord }
+  };
 })();
