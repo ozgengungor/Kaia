@@ -344,9 +344,9 @@ ziet hier niets van.
 
 Mochi leest niets voor: bij lezen hoort het kind zelf te lezen.
 
-### Vanaf 8 december: een tandje moeilijker, met de basis erbij
+### Vanaf 7 december: een tandje moeilijker, met de basis erbij
 
-Vanaf dag 50 (dinsdag 8 december) tot het eind van het plan is Mochi wat
+Vanaf dag 49 (maandag 7 december) tot het eind van het plan is Mochi wat
 pittiger, en komt de basis uit de eerste twee weken elke dag terug. Dagen die
 al geweest zijn, blijven precies hetzelfde.
 
@@ -369,10 +369,10 @@ blijven) en voegt hun referentieniveaus toe. De plus-sommen staan in
 `rekensommen.js` (`PLUS`). Na hun dag doen de pittige werkwoordzinnen ook mee in
 de Werkwoordenjacht.
 
-### Vanaf 8 december: alleen nog IEP-onderdelen, met Zinnen erbij
+### Vanaf 7 december: alleen nog IEP-onderdelen, met Zinnen erbij
 
 De woordrij en hardop lezen (technisch lezen) komen niet op de
-IEP-doorstroomtoets. Vanaf dag 50 vallen ze weg, en komt er een onderdeel
+IEP-doorstroomtoets. Vanaf dag 49 vallen ze weg, en komt er een onderdeel
 **📝 Zinnen** bij: elke dag zes vragen over taalverzorging, om en om
 leestekens en grammatica, de laatste twee 🔥 extra pittig.
 
@@ -537,8 +537,8 @@ in `.env`. De API-sleutel heeft alleen de permissie *text-to-speech* nodig.
 | `mochi-lezen.js` | De teksten en vragen voor hardop lezen en begrijpend lezen, per dag. |
 | `mochi-spelling.js` | De werkwoordzinnen en spellingwoorden per dag, en de woorden voor de woordrij. |
 | `mochi-lezen-2.js`, `mochi-spelling-2.js` | De oefenstof voor dag 15–88 (3 november – 15 januari), achter de eerste 14 dagen gezet. |
-| `mochi-pittig.js` | De extra pittige werkwoordzinnen en woorden vanaf 8 december, en de niveaus daarvan en van de plus-sommen. |
-| `mochi-zinnen.js` | Zinnen: leestekens en zinsbouw per dag vanaf 8 december (komma's plaatsen, woorden aantikken, welke zin of welk woord). |
+| `mochi-pittig.js` | De extra pittige werkwoordzinnen en woorden vanaf 7 december, en de niveaus daarvan en van de plus-sommen. |
+| `mochi-zinnen.js` | Zinnen: leestekens en zinsbouw per dag vanaf 7 december (komma's plaatsen, woorden aantikken, welke zin of welk woord). |
 | `rekensommen.js` | Maakt de rekensommen van elke dag, met antwoord en uitleg. |
 | `zinnen.js` | De vaste, opneembare zinnen van Kaia: reacties na een vraag en de eindschermen. |
 | `capybara.js` | Kaia als SVG, met zes stemmingen. |

@@ -982,11 +982,11 @@ const Rekensommen = (() => {
   ];
 
   /* ------------------------------------------------------------------ */
-  /*  Plus-sommen: nog een stapje moeilijker (vanaf 8 december)          */
+  /*  Plus-sommen: nog een stapje moeilijker (vanaf 7 december)          */
   /* ------------------------------------------------------------------ */
   // Per domein twee makers met meer stappen, terugrekenen, of twee dingen
   // tegelijk (een breuk van wat over is, procenten én een breuk). Ze komen
-  // vanaf dag 50 elke dag twee keer voor; zie vanDag. De niveaus staan in
+  // vanaf dag 49 elke dag twee keer voor; zie vanDag. De niveaus staan in
   // mochi-pittig.js.
   const breuk = (t, n) => { const g = ggd(t, n); return n / g === 1 ? `${t / g}` : `${t / g}/${n / g}`; };
   const PLUS = {
@@ -1235,7 +1235,7 @@ const Rekensommen = (() => {
     const houdGewoon = (i) => dagNr < MINDER_VANAF || (dagNr + i) % 2 === 0;
     if (dagNr < PLUS_VANAF) return gewoon.flatMap((som, i) => (houdGewoon(i) ? [som, iep[i]] : [iep[i]]));
 
-    // Vanaf dag 50 (8 december): nog steeds 12 sommen, maar pittiger. Elke
+    // Vanaf dag 49 (7 december): nog steeds 12 sommen, maar pittiger. Elke
     // dag alle acht IEP-sommen; bij twee domeinen eerst een gewone som als
     // basis, en bij twee andere domeinen erna een plus-som. Per domein draait
     // dat mee met de dag, zodat elk domein om de vier dagen allebei krijgt.
@@ -1252,7 +1252,7 @@ const Rekensommen = (() => {
     });
   }
   const MINDER_VANAF = 27;   // dag-index 27 = 16 november 2026
-  const PLUS_VANAF = 49;     // dag-index 49 = 8 december 2026
+  const PLUS_VANAF = 48;     // dag-index 48 = 7 december 2026
 
   // Een getypt antwoord lezen: "3,5", "3.5", "4.678", "€ 12,50" en "−7" mogen.
   function leesGetal(tekst) {

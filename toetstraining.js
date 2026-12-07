@@ -135,7 +135,7 @@
     $('#m-welkom').textContent = praatje
       || (nu < 0 ? MOCHI.voorBegin : nu >= MOCHI.dagen ? MOCHI.naEinde : vul(kies(MOCHI.welkom)));
     $('#m-ondertitel').textContent =
-      `Van ${langDatum(0)} tot en met ${langDatum(MOCHI.dagen - 1)}. Vanaf 8 december alleen nog wat er op de IEP-toets komt: lezen, taalverzorging en rekenen, samen ongeveer ${MOCHI.onderdelenVan(Math.max(nu, MOCHI.pittigVanaf)).reduce((s, o) => s + info(o, Math.max(nu, MOCHI.pittigVanaf)).minuten, 0)} minuten per dag.`;
+      `Van ${langDatum(0)} tot en met ${langDatum(MOCHI.dagen - 1)}. Vanaf 7 december alleen nog wat er op de IEP-toets komt: lezen, taalverzorging en rekenen, samen ongeveer ${MOCHI.onderdelenVan(Math.max(nu, MOCHI.pittigVanaf)).reduce((s, o) => s + info(o, Math.max(nu, MOCHI.pittigVanaf)).minuten, 0)} minuten per dag.`;
 
     // De dagen per week (maandag t/m zondag). De week van vandaag staat open.
     const houder = $('#m-dagen');
@@ -265,7 +265,7 @@
     else {
       soort = 'vragen';
       vragen = maakVragen(o.id).map((v, i) => ({ ...v, bron: { dag: dagNr, nr: i } }));
-      // Vanaf 8 december eerst twee basisvragen uit de eerste twee weken.
+      // Vanaf 7 december eerst twee basisvragen uit de eerste twee weken.
       if (isPittig()) vragen = basisVragen(o.id).concat(vragen);
       if (HERHAAL.has(o.id)) vragen = vragen.concat(herhalingen(o.id));
       vraagNr = 0;
@@ -321,7 +321,7 @@
   };
 
   /* ---------- Basis: de eerste twee weken blijven terugkomen ---------- */
-  // Vanaf 8 december begint elke dag bij werkwoorden en woorden met twee
+  // Vanaf 7 december begint elke dag bij werkwoorden en woorden met twee
   // vragen uit dag 1–14, de basis. Ze draaien op volgorde door een vaste lijst
   // waarin de soorten om en om staan (tt, vt, dd, vd, ...), zodat elke regel
   // regelmatig terugkomt en geen vraag twee keer. Een basisvraag die al als
@@ -792,7 +792,7 @@
 
   /* ---------- Woordrij ---------- */
 
-  // Vanaf 8 december minder korte en meer lange woorden (nog steeds 80).
+  // Vanaf 7 december minder korte en meer lange woorden (nog steeds 80).
   function woordrijVan(nr) {
     const banden = ['kort', 'middel', 'lang', 'moeilijk'];
     const aantal = isPittig(nr) ? [8, 20, 26, 26] : banden.map(() => WOORDEN_PER_BAND);

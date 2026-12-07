@@ -385,7 +385,7 @@ const MOCHI_REGELS = {
     }
   },
 
-  // Zinnen (vanaf 8 december): leestekens en zinsbouw, per soort.
+  // Zinnen (vanaf 7 december): leestekens en zinsbouw, per soort.
   zinnen: {
     komma: {
       titel: 'Waar hoort een komma?',

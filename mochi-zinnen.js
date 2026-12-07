@@ -1,5 +1,5 @@
 /*
- * Mochi — Zinnen: leestekens en zinsbouw, vanaf dag 50 (8 december 2026).
+ * Mochi — Zinnen: leestekens en zinsbouw, vanaf dag 49 (7 december 2026).
  *
  * In plaats van de woordrij en hardop lezen (die niet op de IEP-toets komen)
  * elke dag zes vragen over taalverzorging: om en om leestekens en grammatica,
@@ -14,8 +14,17 @@
  * congruentie, zinsbouw.
  */
 const MOCHI_ZINNEN = {
-  vanaf: 49,   // dag-index 49 = dinsdag 8 december 2026
+  vanaf: 48,   // dag-index 48 = maandag 7 december 2026
   dagen: [
+    // Dag 49
+    [
+      {"soort":"komma","vorm":"komma","zin":"Toen ik thuiskwam stond de kerstboom al in de kamer.","komma":[2],"uitleg":"Twee persoonsvormen: thuiskwam en stond. Waar ze elkaar raken, komt een komma: na thuiskwam."},
+      {"soort":"persoonsvorm","vorm":"tik","vraag":"Tik de persoonsvorm aan.","zin":"Mijn opa zet elk jaar een kerststal op de kast.","goed":[2],"uitleg":"De persoonsvorm is \"zet\": Zet mijn opa elk jaar een kerststal op de kast? In de verleden tijd wordt het \"zette\"."},
+      {"soort":"aanhalingstekens","vorm":"welke","goed":"Mama riep: “Wie helpt me met de kerstversiering?”","fout":["Mama riep: “wie helpt me met de kerstversiering?”","Mama riep: “Wie helpt me met de kerstversiering”?"],"uitleg":"Staat wie het zegt vooraan, dan komt er een dubbele punt en begint wat mama roept met een hoofdletter. Het vraagteken hoort bij de vraag, dus binnen de aanhalingstekens."},
+      {"soort":"voornaamwoord","vorm":"kies","zin":"Mijn nichtjes komen met kerst, en ___ blijven twee nachtjes slapen.","goed":"zij","fout":["hun"],"uitleg":"Wie blijven er slapen? Zij: dat is het onderwerp. Als onderwerp gebruik je \"zij\" of \"ze\", nooit \"hun\"."},
+      {"soort":"komma","vorm":"komma","zin":"Meester Rob onze gymleraar heeft een sneeuwballengevecht georganiseerd.","komma":[1,3],"uitleg":"Onze gymleraar is een bijstelling: het vertelt wie meester Rob is. Zo’n extra stukje zet je tussen twee komma’s.","pittig":true},
+      {"soort":"onderwerp","vorm":"tik","vraag":"Tik alle woorden van het onderwerp aan.","zin":"Vanavond hangen mijn broer en ik de kerstballen in de boom.","goed":[2,3,4,5],"uitleg":"De persoonsvorm is \"hangen\". Wie hangen de kerstballen in de boom? Mijn broer en ik. \"Vanavond\" zegt wanneer; het onderwerp staat hier na de persoonsvorm.","pittig":true}
+    ],
     // Dag 50
     [
       {"soort":"komma","vorm":"komma","zin":"Als het vanavond vriest kunnen we morgen misschien schaatsen.","komma":[3],"uitleg":"De zin heeft twee persoonsvormen: vriest en kunnen. Staat de bijzin vooraan, dan komt er een komma waar ze elkaar raken: na vriest."},

@@ -9,8 +9,8 @@
  *   rekensommen.js     de rekensommen (die worden per dag uitgerekend)
  * De logica zit in toetstraining.js.
  *
- * Tot en met 7 december deden alle zeven toetsen mee. Vanaf 8 december
- * (dag 50) alleen nog wat er op de IEP-toets komt: de woordrij en hardop lezen
+ * Tot en met 6 december deden alle zeven toetsen mee. Vanaf 7 december
+ * (dag 49) alleen nog wat er op de IEP-toets komt: de woordrij en hardop lezen
  * vallen weg, en Zinnen (leestekens en zinsbouw, mochi-zinnen.js) komt erbij;
  * zie onderdelenVan onderaan. Tot dan was het zo: zo'n 48 minuten. Sinds de
  * IEP-doorstroomtoets (januari) het doel is, zijn begrijpend lezen,
@@ -34,22 +34,22 @@ const MOCHI = {
   coach: 'Mochi',
   begin: '2026-10-20',   // dag 1; het plan loopt 88 dagen, tot en met 15 januari 2027
   dagen: 88,              // dag 1–14 voor de Boom-toetsen, dag 15–88 op weg naar de IEP-toets
-  // Vanaf dag 50 (8 december) een tandje moeilijker, met elke dag ook een paar
+  // Vanaf dag 49 (7 december) een tandje moeilijker, met elke dag ook een paar
   // basisvragen uit de eerste twee weken. Wat er per onderdeel dan anders is,
   // staat bij dat onderdeel onder `pittig` (zie mochi-pittig.js).
-  pittigVanaf: 49,
+  pittigVanaf: 48,
 
   onderdelen: [
     {
       id: 'woordrij', titel: 'Woordrij', emoji: '⚡', toets: 'Technisch lezen woorden', uitslag: 'B', minuten: 2,
-      tot: 49,   // niet op de IEP-toets: vanaf 8 december niet meer
+      tot: 48,   // niet op de IEP-toets: vanaf 7 december niet meer
       uitleg: 'Lees in één minuut zoveel woorden als je kunt, hardop.',
       pittig: { uitleg: 'Lees in één minuut zoveel woorden als je kunt, hardop. De rij begint nu meteen met langere woorden.' },
       tip: 'Lees hardop en zo snel als je kunt, maar wel goed. Een woord fout? Verbeter het en ga door. Je begint bij de korte woorden; ze worden steeds langer.'
     },
     {
       id: 'hardop', titel: 'Hardop lezen', emoji: '🗣️', toets: 'Technisch lezen tekst', uitslag: 'A', minuten: 2,
-      tot: 49,   // niet op de IEP-toets: vanaf 8 december niet meer
+      tot: 48,   // niet op de IEP-toets: vanaf 7 december niet meer
       uitleg: 'Lees de tekst van vandaag hardop voor, met de stopwatch aan.',
       tip: 'Lees de tekst hardop voor, alsof je hem voorleest aan de klas. Let op de punten en komma\'s: daar adem je even.'
     },
@@ -74,7 +74,7 @@ const MOCHI = {
     },
     {
       id: 'zinnen', titel: 'Zinnen', emoji: '📝', toets: 'Taalverzorging (IEP)', uitslag: '–', minuten: 6,
-      vanaf: 49,   // nieuw vanaf 8 december, in plaats van woordrij en hardop lezen
+      vanaf: 48,   // nieuw vanaf 7 december, in plaats van woordrij en hardop lezen
       uitleg: 'Zes vragen over leestekens en zinsbouw: waar hoort de komma, wat is de persoonsvorm, hun of zij? De laatste twee zijn 🔥 extra pittig.',
       tip: 'Lees de hele zin eerst hardop in je hoofd. Bij een komma: waar adem je even, en welke regel past? Bij de persoonsvorm: maak er een vraag van, of zet de zin in een andere tijd.'
     },
@@ -136,8 +136,8 @@ const MOCHI = {
   }
 };
 
-// De onderdelen van één dag: woordrij en hardop lezen tot 8 december, Zinnen
-// vanaf 8 december.
+// De onderdelen van één dag: woordrij en hardop lezen tot 7 december, Zinnen
+// vanaf 7 december.
 MOCHI.onderdelenVan = (nr) => MOCHI.onderdelen.filter((o) => (o.vanaf || 0) <= nr && nr < (o.tot === undefined ? Infinity : o.tot));
 
 if (typeof module !== 'undefined') { module.exports = { MOCHI }; }
