@@ -31,11 +31,16 @@ const MOCHI = {
   coach: 'Mochi',
   begin: '2026-10-20',   // dag 1; het plan loopt 88 dagen, tot en met 15 januari 2027
   dagen: 88,              // dag 1–14 voor de Boom-toetsen, dag 15–88 op weg naar de IEP-toets
+  // Vanaf dag 50 (8 december) een tandje moeilijker, met elke dag ook een paar
+  // basisvragen uit de eerste twee weken. Wat er per onderdeel dan anders is,
+  // staat bij dat onderdeel onder `pittig` (zie mochi-pittig.js).
+  pittigVanaf: 49,
 
   onderdelen: [
     {
       id: 'woordrij', titel: 'Woordrij', emoji: '⚡', toets: 'Technisch lezen woorden', uitslag: 'B', minuten: 2,
       uitleg: 'Lees in één minuut zoveel woorden als je kunt, hardop.',
+      pittig: { uitleg: 'Lees in één minuut zoveel woorden als je kunt, hardop. De rij begint nu meteen met langere woorden.' },
       tip: 'Lees hardop en zo snel als je kunt, maar wel goed. Een woord fout? Verbeter het en ga door. Je begint bij de korte woorden; ze worden steeds langer.'
     },
     {
@@ -51,11 +56,19 @@ const MOCHI = {
     {
       id: 'werkwoorden', titel: 'Werkwoorden', emoji: '✍️', toets: 'Spelling werkwoorden', uitslag: 'C', minuten: 11,
       uitleg: 'Twaalf zinnen: schrijf het werkwoord goed. De tweede helft zit vol instinkers.',
-      tip: 'Elke keer dezelfde stappen: 1. Welke tijd is het (nu, vroeger, of met hebben/zijn)? 2. Wat is de stam? 3. Dan pas: d, t, dt, de of te?'
+      tip: 'Elke keer dezelfde stappen: 1. Welke tijd is het (nu, vroeger, of met hebben/zijn)? 2. Wat is de stam? 3. Dan pas: d, t, dt, de of te?',
+      pittig: {
+        minuten: 13,
+        uitleg: 'Veertien zinnen: eerst twee 🧱 basiszinnen om op te warmen, dan tien van vandaag, en als laatste twee 🔥 extra pittige.'
+      }
     },
     {
       id: 'rekenen', titel: 'Rekenen', emoji: '🧮', toets: 'Rekenen-wiskunde', uitslag: 'C', minuten: 13,
       uitleg: 'Twaalf sommen: uit elk deel van de rekentoets een pittige IEP-som, en uit vier delen ook een gewone. Plus soms een herhaling.',
+      pittig: {
+        minuten: 14,
+        uitleg: 'Twaalf sommen: uit elk deel van de rekentoets een IEP-som, twee 🧱 basissommen en twee 🔥 plus-sommen met een extra stap.'
+      },
       tip: 'Schrijf tussenstappen op een kladblaadje, net als bij de echte toets. Lees aan het eind de vraag nog een keer: wat moest je ook alweer uitrekenen?'
     },
     {
@@ -66,6 +79,10 @@ const MOCHI = {
     {
       id: 'woorden', titel: 'Woorden spellen', emoji: '🔤', toets: 'Spelling woorden', uitslag: 'B', minuten: 5,
       uitleg: 'Tien woorden: kies hoe je het goed schrijft. Eerst vijf gewone, dan vijf moeilijke.',
+      pittig: {
+        minuten: 6,
+        uitleg: 'Twaalf woorden: twee 🧱 basiswoorden, acht van vandaag en twee 🔥 extra pittige.'
+      },
       tip: 'Zeg het woord in je hoofd, en denk aan de regel: verdubbelen, ei of ij, een leenwoord? Lijken twee antwoorden goed, kijk dan heel precies.'
     }
   ],

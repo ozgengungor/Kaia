@@ -83,6 +83,13 @@
     return Math.round((vandaag - datumVan(0)) / 86400000);
   }
 
+  // Een onderdeel zoals het op dag nr is: vanaf MOCHI.pittigVanaf met de
+  // tijd en uitleg uit `pittig`.
+  function info(o, nr = dagNr) {
+    return o.pittig && nr >= MOCHI.pittigVanaf ? { ...o, ...o.pittig } : o;
+  }
+  const isPittig = (nr = dagNr) => nr >= MOCHI.pittigVanaf;
+
   function resultaten(nr) { return voortgang.dagen[nr] || {}; }
   function isGedaan(nr, id) { return Boolean(resultaten(nr)[id]); }
   function aantalGedaan(nr) { return MOCHI.onderdelen.filter((o) => isGedaan(nr, o.id)).length; }
@@ -128,7 +135,7 @@
     $('#m-welkom').textContent = praatje
       || (nu < 0 ? MOCHI.voorBegin : nu >= MOCHI.dagen ? MOCHI.naEinde : vul(kies(MOCHI.welkom)));
     $('#m-ondertitel').textContent =
-      `Van ${langDatum(0)} tot en met ${langDatum(MOCHI.dagen - 1)}. Elke dag alle zeven toetsen, samen ongeveer ${MOCHI.onderdelen.reduce((s, o) => s + o.minuten, 0)} minuten.`;
+      `Van ${langDatum(0)} tot en met ${langDatum(MOCHI.dagen - 1)}. Elke dag alle zeven toetsen, samen ongeveer ${MOCHI.onderdelen.reduce((s, o) => s + info(o, Math.max(nu, 0)).minuten, 0)} minuten.`;
 
     // De dagen per week (maandag t/m zondag). De week van vandaag staat open.
     const houder = $('#m-dagen');
@@ -209,11 +216,12 @@
     const lijst = $('#m-onderdelen');
     lijst.innerHTML = '';
     const volgende = volgendeOnderdeel(nr);
-    MOCHI.onderdelen.forEach((o, i) => {
+    MOCHI.onderdelen.forEach((onderdeelVanPlan, i) => {
+      const o = info(onderdeelVanPlan, nr);
       const r = resultaten(nr)[o.id];
       const li = document.createElement('li');
       li.innerHTML = `
-        <button type="button" class="m-onderdeel ${r ? 'is-klaar' : ''} ${o === volgende ? 'is-volgende' : ''}">
+        <button type="button" class="m-onderdeel ${r ? 'is-klaar' : ''} ${o.id === (volgende && volgende.id) ? 'is-volgende' : ''}">
           <span class="m-onderdeel-emoji">${o.emoji}</span>
           <span class="m-onderdeel-tekst">
             <span class="m-onderdeel-titel">${i + 1}. ${escapeHtml(o.titel)}</span>
@@ -222,10 +230,10 @@
           </span>
           <span class="m-onderdeel-rechts">
             <span class="m-onderdeel-tijd">± ${o.minuten} min</span>
-            <span class="m-onderdeel-score">${r ? `✅ ${escapeHtml(resultaatTekst(o.id, r))}` : o === volgende ? '👉' : ''}</span>
+            <span class="m-onderdeel-score">${r ? `✅ ${escapeHtml(resultaatTekst(o.id, r))}` : o.id === (volgende && volgende.id) ? '👉' : ''}</span>
           </span>
         </button>`;
-      li.querySelector('button').addEventListener('click', () => startOnderdeel(o));
+      li.querySelector('button').addEventListener('click', () => startOnderdeel(onderdeelVanPlan));
       lijst.appendChild(li);
     });
 
@@ -241,6 +249,7 @@
   function startOnderdeel(o) {
     stopSpreken();
     stopKlok();
+    o = info(o);
     onderdeel = o;
     meting = null;
     sessie = Logboek.nieuweSessie();
@@ -256,6 +265,8 @@
     else {
       soort = 'vragen';
       vragen = maakVragen(o.id).map((v, i) => ({ ...v, bron: { dag: dagNr, nr: i } }));
+      // Vanaf 8 december eerst twee basisvragen uit de eerste twee weken.
+      if (isPittig()) vragen = basisVragen(o.id).concat(vragen);
       if (HERHAAL.has(o.id)) vragen = vragen.concat(herhalingen(o.id));
       vraagNr = 0;
       antwoorden = [];
@@ -275,19 +286,64 @@
     }
     if (id === 'werkwoorden') {
       return MOCHI_SPELLING.werkwoorden[dag].map((v) => ({
-        vorm: 'invul', label: 'Werkwoord', soort: v.soort, vraag: 'Schrijf het werkwoord in de goede vorm.', zin: v.zin, cue: `werkwoord: ${v.cue}`, goed: v.goed, uitleg: v.uitleg
+        vorm: 'invul', label: v.pittig ? '🔥 Extra pittig · Werkwoord' : 'Werkwoord', soort: v.soort, vraag: 'Schrijf het werkwoord in de goede vorm.', zin: v.zin, cue: `werkwoord: ${v.cue}`, goed: v.goed, uitleg: v.uitleg
       }));
     }
     if (id === 'woorden') {
       return MOCHI_SPELLING.woorden[dag].map((v, i) => {
         const opties = schud([v.goed, ...v.fout], dag * 100 + i + 1);
-        return { vorm: 'mc', label: 'Spelling', soort: v.soort, vraag: 'Welk woord hoort op de puntjes?', zin: v.zin, opties, goed: opties.indexOf(v.goed), uitleg: v.uitleg };
+        return { vorm: 'mc', label: v.pittig ? '🔥 Extra pittig · Spelling' : 'Spelling', soort: v.soort, vraag: 'Welk woord hoort op de puntjes?', zin: v.zin, opties, goed: opties.indexOf(v.goed), uitleg: v.uitleg };
       });
     }
     // rekenen
+    const rekenLabel = (s) => (s.plus ? `🔥 Plus · ${s.domein}` : s.basis ? `🧱 Basis · ${s.domein}` : s.domein);
     return Rekensommen.vanDag(dag).map((s) => (s.opties
-      ? { vorm: 'mc', label: s.domein, domein: s.domein, maker: s.maker, vraag: s.vraag, opties: s.opties, goed: s.goed, uitleg: s.uitleg }
-      : { vorm: 'getal', label: s.domein, domein: s.domein, maker: s.maker, vraag: s.vraag, som: s, voor: s.voor, na: s.na, uitleg: s.uitleg }));
+      ? { vorm: 'mc', label: rekenLabel(s), domein: s.domein, maker: s.maker, vraag: s.vraag, opties: s.opties, goed: s.goed, uitleg: s.uitleg }
+      : { vorm: 'getal', label: rekenLabel(s), domein: s.domein, maker: s.maker, vraag: s.vraag, som: s, voor: s.voor, na: s.na, uitleg: s.uitleg }));
+  }
+
+  /* ---------- Basis: de eerste twee weken blijven terugkomen ---------- */
+  // Vanaf 8 december begint elke dag bij werkwoorden en woorden met twee
+  // vragen uit dag 1–14, de basis. Ze draaien op volgorde door een vaste lijst
+  // waarin de soorten om en om staan (tt, vt, dd, vd, ...), zodat elke regel
+  // regelmatig terugkomt en geen vraag twee keer. Een basisvraag die al als
+  // herhaling klaarstaat, wordt overgeslagen. Rekenen heeft zijn basissommen
+  // al in Rekensommen.vanDag.
+  const BASIS_DAGEN = 14;
+  const BASIS_PER_DAG = 2;
+  const basisLijsten = {};
+
+  function basisLijst(id) {
+    if (basisLijsten[id]) return basisLijsten[id];
+    const perSoort = new Map();
+    for (let d = 0; d < BASIS_DAGEN; d++) {
+      MOCHI_SPELLING[id][d].forEach((v, n) => {
+        if (!perSoort.has(v.soort)) perSoort.set(v.soort, []);
+        perSoort.get(v.soort).push({ d, n });
+      });
+    }
+    const rijen = [...perSoort.values()].map((rij, i) => schud(rij, 4242 + i));
+    const lijst = [];
+    for (let i = 0; lijst.length < rijen.reduce((s, r) => s + r.length, 0); i++) {
+      rijen.forEach((rij) => { if (rij[i]) lijst.push(rij[i]); });
+    }
+    basisLijsten[id] = lijst;
+    return lijst;
+  }
+
+  function basisVragen(id) {
+    if (id !== 'werkwoorden' && id !== 'woorden') return [];
+    const lijst = basisLijst(id);
+    const open = new Set(fouten().filter((f) => f.o === id).map((f) => `${f.d}:${f.n}`));
+    const vragen = [];
+    let plek = ((dagNr - MOCHI.pittigVanaf) * BASIS_PER_DAG) % lijst.length;
+    for (let stap = 0; vragen.length < BASIS_PER_DAG && stap < lijst.length; stap++, plek = (plek + 1) % lijst.length) {
+      const { d, n } = lijst[plek];
+      if (open.has(`${d}:${n}`)) continue;
+      const v = maakVragen(id, d)[n];
+      if (v) vragen.push({ ...v, label: `🧱 Basis · ${v.label}`, basis: true, bron: { dag: d, nr: n } });
+    }
+    return vragen;
   }
 
   /* ---------- Herhaling ---------- */
@@ -567,6 +623,7 @@
     if (!v.oefen) Logboek.antwoord({
       wie: 'mochi', onderdeel: onderdeel.id, titel: onderdeel.titel, sessie, dag: v.bron.dag, nr: v.bron.nr,
       ...(v.herhaling ? { herhaling: 1 } : {}),
+      ...(v.basis ? { basis: 1 } : {}),
       ...(label ? { niveau: label.niveau, rk: label.domein } : {}),
       vraag: [v.label, v.zin || v.vraag].filter(Boolean).join(' · '),
       antwoord: antwoorden[vraagNr].gegeven, juist: antwoorden[vraagNr].juist, punten: goed ? 1 : 0
@@ -645,9 +702,11 @@
 
   /* ---------- Woordrij ---------- */
 
+  // Vanaf 8 december minder korte en meer lange woorden (nog steeds 80).
   function woordrijVan(nr) {
     const banden = ['kort', 'middel', 'lang', 'moeilijk'];
-    return banden.flatMap((band, i) => schud(MOCHI_SPELLING.woordrij[band], nr * 31 + i + 7).slice(0, WOORDEN_PER_BAND));
+    const aantal = isPittig(nr) ? [8, 20, 26, 26] : banden.map(() => WOORDEN_PER_BAND);
+    return banden.flatMap((band, i) => schud(MOCHI_SPELLING.woordrij[band], nr * 31 + i + 7).slice(0, aantal[i]));
   }
 
   function tekenWoordrij() {

@@ -178,6 +178,7 @@
 
 <script src="mochi.js"></script>
 <script src="mochi-niveaus.js"></script>
+<script src="mochi-pittig.js"></script>
 <script src="rekensommen.js"></script>
 <script src="niveaus.js"></script>
 <script>
@@ -472,7 +473,7 @@
     }
     $('#fouten').innerHTML = fouten.slice(0, foutenGetoond).map((g) => `
       <li>
-        <div class="wat">${esc(naamVan(figuur, g.onderdeel))} · ${esc(g.titel)}${g.dag !== undefined ? ` · dag ${g.dag + 1}` : ''} · ${tijd(g.t)}${g.punten > 0 ? ' · half goed' : ''}${g.herhaling ? ' · 🔁 herhaling' : ''}</div>
+        <div class="wat">${esc(naamVan(figuur, g.onderdeel))} · ${esc(g.titel)}${g.dag !== undefined ? ` · dag ${g.dag + 1}` : ''} · ${tijd(g.t)}${g.punten > 0 ? ' · half goed' : ''}${g.herhaling ? ' · 🔁 herhaling' : ''}${g.basis ? ' · 🧱 basis' : ''}</div>
         <div class="vraag">${esc(g.vraag)}</div>
         <div class="paar">
           <span>Antwoord: <s class="fout">${esc(g.antwoord || '(leeg)')}</s></span>

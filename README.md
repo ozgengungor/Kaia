@@ -344,6 +344,31 @@ ziet hier niets van.
 
 Mochi leest niets voor: bij lezen hoort het kind zelf te lezen.
 
+### Vanaf 8 december: een tandje moeilijker, met de basis erbij
+
+Vanaf dag 50 (dinsdag 8 december) tot het eind van het plan is Mochi wat
+pittiger, en komt de basis uit de eerste twee weken elke dag terug. Dagen die
+al geweest zijn, blijven precies hetzelfde.
+
+| Onderdeel | Wat er anders is |
+| --- | --- |
+| ✍️ Werkwoorden | Eerst twee 🧱 **basiszinnen** uit dag 1–14, dan de tien van vandaag, dan twee 🔥 **extra pittige** (onderwerp ver weg of achter de persoonsvorm, *wordt u*, *gebeurt/gebeurd* in één zin, *verwachtten*, sterke werkwoorden op d/t). 14 zinnen, ± 13 min. |
+| 🔤 Woorden | Twee 🧱 basiswoorden, de acht van vandaag en twee 🔥 extra pittige (lange leenwoorden, trema en koppelteken, tussen-n in lange samenstellingen). 12 woorden, ± 6 min. |
+| 🧮 Rekenen | Nog steeds 12 sommen: alle acht IEP-sommen, twee 🧱 gewone sommen als basis en twee 🔥 **plus-sommen** (een breuk van wat over is, procenten én een breuk, terugrekenen, onder nul, prijs per liter vergelijken). Per domein draait het mee: om de vier dagen krijgt elk domein beide. |
+| ⚡ Woordrij | Nog steeds 80 woorden, maar 8 korte in plaats van 20; meer lange en moeilijke. |
+
+De basisvragen lopen in een vaste volgorde door alle werkwoordzinnen en
+woorden van dag 1–14, met de soorten om en om (tegenwoordige tijd, verleden
+tijd, dubbele d, voltooid deelwoord, ...), zodat elke regel regelmatig
+terugkomt. Gaat een basisvraag fout, dan komt hij terug als 🔁 herhaling. Op de
+ouderpagina staat er "🧱 basis" bij.
+
+De extra pittige zinnen en woorden staan in `mochi-pittig.js`; dat bestand zet
+ze achter de stof van elke dag (zodat de vraagnummers van de gewone stof gelijk
+blijven) en voegt hun referentieniveaus toe. De plus-sommen staan in
+`rekensommen.js` (`PLUS`). Na hun dag doen de pittige werkwoordzinnen ook mee in
+de Werkwoordenjacht.
+
 ### Werkwoordenjacht: extra oefenen met werkwoorden
 
 Op het startscherm van Mochi staat een knop naar de **🎯 Werkwoordenjacht**
@@ -489,6 +514,7 @@ in `.env`. De API-sleutel heeft alleen de permissie *text-to-speech* nodig.
 | `mochi-lezen.js` | De teksten en vragen voor hardop lezen en begrijpend lezen, per dag. |
 | `mochi-spelling.js` | De werkwoordzinnen en spellingwoorden per dag, en de woorden voor de woordrij. |
 | `mochi-lezen-2.js`, `mochi-spelling-2.js` | De oefenstof voor dag 15–88 (3 november – 15 januari), achter de eerste 14 dagen gezet. |
+| `mochi-pittig.js` | De extra pittige werkwoordzinnen en woorden vanaf 8 december, en de niveaus daarvan en van de plus-sommen. |
 | `rekensommen.js` | Maakt de rekensommen van elke dag, met antwoord en uitleg. |
 | `zinnen.js` | De vaste, opneembare zinnen van Kaia: reacties na een vraag en de eindschermen. |
 | `capybara.js` | Kaia als SVG, met zes stemmingen. |
