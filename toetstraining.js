@@ -49,7 +49,7 @@
 
   function panda(sel, stemming) { Panda.render($(sel), stemming, NAAM); }
   function zeg(tekst) { $('#m-praatje').textContent = tekst; }
-  function vul(tekst) { return tekst.replace('{naam}', NAAM).replace('{dag}', dagNr + 1); }
+  function vul(tekst) { return tekst.replace('{naam}', NAAM).replace('{dag}', dagNr + 1).replace('{aantal}', MOCHI.onderdelenVan(dagNr).length); }
 
   // Een kleine toevalsgenerator met een zaadje, zodat een dag altijd dezelfde
   // woordrij en dezelfde volgorde van antwoorden heeft.
@@ -92,9 +92,9 @@
 
   function resultaten(nr) { return voortgang.dagen[nr] || {}; }
   function isGedaan(nr, id) { return Boolean(resultaten(nr)[id]); }
-  function aantalGedaan(nr) { return MOCHI.onderdelen.filter((o) => isGedaan(nr, o.id)).length; }
-  function dagKlaar(nr) { return aantalGedaan(nr) === MOCHI.onderdelen.length; }
-  function volgendeOnderdeel(nr) { return MOCHI.onderdelen.find((o) => !isGedaan(nr, o.id)); }
+  function aantalGedaan(nr) { return MOCHI.onderdelenVan(nr).filter((o) => isGedaan(nr, o.id)).length; }
+  function dagKlaar(nr) { return aantalGedaan(nr) === MOCHI.onderdelenVan(nr).length; }
+  function volgendeOnderdeel(nr) { return MOCHI.onderdelenVan(nr).find((o) => !isGedaan(nr, o.id)); }
 
   function bewaarResultaat(resultaat) {
     if (!voortgang.dagen[dagNr]) voortgang.dagen[dagNr] = {};
@@ -135,7 +135,7 @@
     $('#m-welkom').textContent = praatje
       || (nu < 0 ? MOCHI.voorBegin : nu >= MOCHI.dagen ? MOCHI.naEinde : vul(kies(MOCHI.welkom)));
     $('#m-ondertitel').textContent =
-      `Van ${langDatum(0)} tot en met ${langDatum(MOCHI.dagen - 1)}. Elke dag alle zeven toetsen, samen ongeveer ${MOCHI.onderdelen.reduce((s, o) => s + info(o, Math.max(nu, 0)).minuten, 0)} minuten.`;
+      `Van ${langDatum(0)} tot en met ${langDatum(MOCHI.dagen - 1)}. Vanaf 8 december alleen nog wat er op de IEP-toets komt: lezen, taalverzorging en rekenen, samen ongeveer ${MOCHI.onderdelenVan(Math.max(nu, MOCHI.pittigVanaf)).reduce((s, o) => s + info(o, Math.max(nu, MOCHI.pittigVanaf)).minuten, 0)} minuten per dag.`;
 
     // De dagen per week (maandag t/m zondag). De week van vandaag staat open.
     const houder = $('#m-dagen');
@@ -163,7 +163,7 @@
         knop.innerHTML = `
           <span class="m-dag-nr">Dag ${nr + 1}</span>
           <span class="m-dag-datum">${escapeHtml(kortDatum(nr))}</span>
-          <span class="m-dag-status">${dagKlaar(nr) ? '✅ Klaar' : gedaan ? `${gedaan} van ${MOCHI.onderdelen.length}` : nr === nu ? '👉 Vandaag' : ''}</span>`;
+          <span class="m-dag-status">${dagKlaar(nr) ? '✅ Klaar' : gedaan ? `${gedaan} van ${MOCHI.onderdelenVan(nr).length}` : nr === nu ? '👉 Vandaag' : ''}</span>`;
         knop.addEventListener('click', () => toonDag(nr));
         rij.appendChild(knop);
       });
@@ -189,7 +189,7 @@
       ['📅', 'Dagen klaar', `${klaar} van ${MOCHI.dagen}`],
       ['⚡', 'Woordrij: beste minuut', woordrij.length ? `${Math.max(...woordrij.map((r) => perMinuut(r.woorden, r.seconden)))} woorden` : '–'],
       ['🗣️', 'Hardop: snelste', hardop.length ? `${Math.max(...hardop.map((r) => perMinuut(r.woorden, r.seconden)))} per minuut` : '–'],
-      ...['werkwoorden', 'rekenen', 'tekst', 'kort', 'woorden'].map((id) => {
+      ...['werkwoorden', 'zinnen', 'rekenen', 'tekst', 'kort', 'woorden'].map((id) => {
         const o = MOCHI.onderdelen.find((x) => x.id === id);
         const p = procent(id);
         return [o.emoji, o.titel, p === null ? '–' : `${p}% goed`];
@@ -211,12 +211,12 @@
     panda('#panda-dag', klaar ? 'juich' : 'blij');
     $('#m-dag-praatje').textContent = praatje || vul(kies(klaar ? MOCHI.dagKlaar : MOCHI.dagIntro));
     $('#m-dag-titel').textContent = `Dag ${nr + 1}: ${langDatum(nr)}`;
-    $('#m-dag-ondertitel').textContent = `Vandaag lees je "${MOCHI_LEZEN[nr].hardop.titel}". ${aantalGedaan(nr)} van de ${MOCHI.onderdelen.length} onderdelen gedaan.`;
+    $('#m-dag-ondertitel').textContent = `Vandaag lees je "${MOCHI_LEZEN[nr].hardop.titel}". ${aantalGedaan(nr)} van de ${MOCHI.onderdelenVan(nr).length} onderdelen gedaan.`;
 
     const lijst = $('#m-onderdelen');
     lijst.innerHTML = '';
     const volgende = volgendeOnderdeel(nr);
-    MOCHI.onderdelen.forEach((onderdeelVanPlan, i) => {
+    MOCHI.onderdelenVan(nr).forEach((onderdeelVanPlan, i) => {
       const o = info(onderdeelVanPlan, nr);
       const r = resultaten(nr)[o.id];
       const li = document.createElement('li');
@@ -295,12 +295,30 @@
         return { vorm: 'mc', label: v.pittig ? '🔥 Extra pittig · Spelling' : 'Spelling', soort: v.soort, vraag: 'Welk woord hoort op de puntjes?', zin: v.zin, opties, goed: opties.indexOf(v.goed), uitleg: v.uitleg };
       });
     }
+    if (id === 'zinnen') {
+      return (MOCHI_SPELLING.zinnen[dag] || []).map((v, i) => {
+        const label = `${v.pittig ? '🔥 Extra pittig · ' : ''}${ZINSOORT[v.soort] || 'Zinnen'}`;
+        const basis = { label, soort: v.soort, uitleg: v.uitleg };
+        if (v.vorm === 'welke' || v.vorm === 'kies') {
+          const opties = schud([v.goed, ...v.fout], dag * 100 + i + 51);
+          return { ...basis, vorm: 'mc', vraag: v.vorm === 'welke' ? 'Welke zin is goed?' : 'Welk woord hoort op de puntjes?', zin: v.vorm === 'kies' ? v.zin : null, opties, goed: opties.indexOf(v.goed), zinsKeuze: v.vorm === 'welke' };
+        }
+        if (v.vorm === 'komma') return { ...basis, vorm: 'komma', vraag: 'Tik tussen de woorden waar een komma hoort.', woorden: v.zin.split(' '), goedeGaten: v.komma };
+        return { ...basis, vorm: 'tik', vraag: v.vraag, woorden: v.zin.split(' '), goedeWoorden: v.goed, eenWoord: v.soort === 'persoonsvorm' };
+      });
+    }
     // rekenen
     const rekenLabel = (s) => (s.plus ? `🔥 Plus · ${s.domein}` : s.basis ? `🧱 Basis · ${s.domein}` : s.domein);
     return Rekensommen.vanDag(dag).map((s) => (s.opties
       ? { vorm: 'mc', label: rekenLabel(s), domein: s.domein, maker: s.maker, vraag: s.vraag, opties: s.opties, goed: s.goed, uitleg: s.uitleg }
       : { vorm: 'getal', label: rekenLabel(s), domein: s.domein, maker: s.maker, vraag: s.vraag, som: s, voor: s.voor, na: s.na, uitleg: s.uitleg }));
   }
+
+  const ZINSOORT = {
+    komma: 'Komma', aanhalingstekens: 'Aanhalingstekens', leestekens: 'Leestekens',
+    persoonsvorm: 'Persoonsvorm', onderwerp: 'Onderwerp', voornaamwoord: 'Hun, zij, die of dat',
+    vergelijken: 'Dan of als', congruentie: 'Enkelvoud of meervoud', zinsbouw: 'Zinsbouw'
+  };
 
   /* ---------- Basis: de eerste twee weken blijven terugkomen ---------- */
   // Vanaf 8 december begint elke dag bij werkwoorden en woorden met twee
@@ -351,7 +369,7 @@
   // een dag die minstens twee plandagen verder is, maximaal twee per onderdeel.
   // Goed bij de herhaling: klaar. Weer fout: dan komt hij nog een keer terug.
   // (Lezen niet: die vragen horen bij de tekst van hun eigen dag.)
-  const HERHAAL = new Set(['werkwoorden', 'woorden', 'rekenen']);
+  const HERHAAL = new Set(['werkwoorden', 'woorden', 'rekenen', 'zinnen']);
   const HERHAAL_PER_KEER = 2;
   const HERHAAL_NA = 2;
 
@@ -388,7 +406,7 @@
   function regelkaartVoor(v) {
     if (typeof MOCHI_REGELS === 'undefined') return null;
     const id = onderdeel.id;
-    if (id === 'werkwoorden' || id === 'woorden') return MOCHI_REGELS[id][v.soort] || null;
+    if (id === 'werkwoorden' || id === 'woorden' || id === 'zinnen') return (MOCHI_REGELS[id] && MOCHI_REGELS[id][v.soort]) || null;
     if (id === 'rekenen') {
       const label = typeof Niveaus !== 'undefined' ? Niveaus.van('rekenen', v.bron.dag, v.bron.nr) : null;
       if (!label) return null;
@@ -474,6 +492,23 @@
       return `Jij koos <b>${markeerVerschil(gegeven, juist)}</b>, maar het is <b>${markeerVerschil(juist, gegeven)}</b>. Kijk naar het gekleurde stukje.`;
     }
     if (onderdeel.id === 'rekenen' && v.vorm === 'getal') return escapeHtml(diagnoseSom(gegeven, v.som.antwoord));
+    if (v.vorm === 'komma') {
+      const goed = v.woorden.map((w, i) => (v.goedeGaten.includes(i) ? metKomma(escapeHtml(w), '<mark>,</mark>') : escapeHtml(w))).join(' ');
+      const teVeel = keuze.filter((i) => !v.goedeGaten.includes(i)).length;
+      const gemist = v.goedeGaten.filter((i) => !keuze.includes(i)).length;
+      return `Zo is het goed: <b>${goed}</b>${gemist ? ` Je miste ${gemist === 1 ? 'een komma' : `${gemist} komma's`}.` : ''}${teVeel ? ` Er ${teVeel === 1 ? 'stond een komma' : `stonden ${teVeel} komma's`} te veel.` : ''}`;
+    }
+    if (v.vorm === 'tik') {
+      return `Het goede antwoord: <b>${escapeHtml(zinTekst(v, v.goedeWoorden))}</b>.${keuze.length ? ` Jij tikte: ${escapeHtml(zinTekst(v, keuze))}.` : ''}`;
+    }
+    if (onderdeel.id === 'zinnen' && v.zinsKeuze) {
+      const juist = v.opties[v.goed];
+      return `Jij koos: ${markeerVerschil(gegeven, juist)}<br>Goed is: <b>${markeerVerschil(juist, gegeven)}</b>`;
+    }
+    if (onderdeel.id === 'zinnen') {
+      const juist = v.opties[v.goed];
+      return `Jij koos <b>${escapeHtml(gegeven)}</b>, het goede woord is <b>${escapeHtml(juist)}</b>.`;
+    }
     return '';
   }
 
@@ -528,7 +563,8 @@
 
     let context = '';
     if (v.lade) {
-      context = `<details class="tekst-lade m-lade" ${vraagNr === 0 ? 'open' : ''}>
+      const open = vraagNr === 0 || (v.bron && v.bron.dag >= MOCHI.pittigVanaf && vraagNr === vragen.findIndex((x) => x.lade));
+      context = `<details class="tekst-lade m-lade" ${open ? 'open' : ''}>
           <summary>📄 ${escapeHtml(v.lade.titel)}</summary>
           <article class="tekst tekst-klein">${tekstVan(v.lade.alineas)}</article>
         </details>`;
@@ -544,6 +580,19 @@
       antwoord = `${v.zin ? `<p class="invul-zin">${escapeHtml(v.zin).replace('___', '<span class="m-gat">…</span>')}</p>` : ''}
         <div class="opties">${v.opties.map((o, i) =>
           `<button type="button" class="optie" data-optie="${i}"><span class="optie-letter">${LETTERS[i]}</span><span>${escapeHtml(o)}</span></button>`).join('')}</div>`;
+    } else if (v.vorm === 'komma') {
+      // Eindigt een woord met een aanhalingsteken ("dicht”), dan staat het gat
+      // vóór dat teken: de komma hoort binnen de aanhaling.
+      antwoord = `<p class="m-zinwoorden m-komma-zin">${v.woorden.map((w, i) => {
+        if (i === v.woorden.length - 1) return `<span class="m-eenheid">${escapeHtml(w)}</span>`;
+        const [, kern, sluit] = /^(.*?)([”"’]?)$/.exec(w);
+        return `<span class="m-eenheid">${escapeHtml(kern)}<button type="button" class="m-gat-knop" data-gat="${i}" aria-label="Komma na ${escapeHtml(kern)}" aria-pressed="false"><span>,</span></button>${escapeHtml(sluit)}</span>`;
+      }).join('')}</p>
+        <p class="invul-cue">Tik nog een keer om een komma weg te halen. Soms horen er meer dan één.</p>`;
+    } else if (v.vorm === 'tik') {
+      antwoord = `<p class="m-zinwoorden">${v.woorden.map((w, i) =>
+        `<button type="button" class="m-tik-woord" data-woord="${i}" aria-pressed="false">${escapeHtml(w)}</button>`).join(' ')}</p>
+        <p class="invul-cue">${v.eenWoord ? 'Het is één woord.' : 'Tik alle woorden aan die erbij horen. Nog een keer tikken haalt het weg.'}</p>`;
     } else if (v.vorm === 'invul') {
       const [voor, na] = v.zin.split('___');
       antwoord = `<p class="invul-zin">${escapeHtml(voor)}<input type="text" class="invul-veld" id="m-veld" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-label="Vul het werkwoord in" style="width:${Math.max(8, String([].concat(v.goed)[0]).length + 3)}ch">${escapeHtml(na || '')}</p>
@@ -573,6 +622,22 @@
       $('#m-kaart').querySelectorAll('.optie').forEach((x) => x.classList.toggle('gekozen', x === b));
       knop.disabled = false;
     }));
+    if (v.vorm === 'komma' || v.vorm === 'tik') {
+      keuze = [];
+      const sel = v.vorm === 'komma' ? '[data-gat]' : '[data-woord]';
+      $('#m-kaart').querySelectorAll(sel).forEach((b) => b.addEventListener('click', () => {
+        if (nagekeken) return;
+        const n = Number(b.dataset.gat ?? b.dataset.woord);
+        if (v.eenWoord) keuze = keuze[0] === n ? [] : [n];
+        else keuze = keuze.includes(n) ? keuze.filter((x) => x !== n) : keuze.concat(n).sort((a, c) => a - c);
+        $('#m-kaart').querySelectorAll(sel).forEach((x) => {
+          const aan = keuze.includes(Number(x.dataset.gat ?? x.dataset.woord));
+          x.classList.toggle('is-aan', aan);
+          x.setAttribute('aria-pressed', String(aan));
+        });
+        knop.disabled = !keuze.length;
+      }));
+    }
     const veld = $('#m-veld');
     if (veld) {
       veld.addEventListener('input', () => { keuze = veld.value.trim(); knop.disabled = !keuze; });
@@ -581,6 +646,16 @@
       });
       if (window.matchMedia && window.matchMedia('(pointer: fine)').matches) veld.focus({ preventScroll: true });
     }
+  }
+
+  // Een komma achter een woord, binnen een afsluitend aanhalingsteken: dicht” → dicht,”
+  const metKomma = (w, komma = ',') => w.replace(/([”"’]?)$/, `${komma}$1`);
+
+  // Een komma- of tikvraag als tekst (voor het logboek en het overzicht):
+  // de zin met de komma's op de gekozen plekken, of de aangetikte woorden.
+  function zinTekst(v, keuzes) {
+    if (v.vorm === 'komma') return v.woorden.map((w, i) => (keuzes.includes(i) ? metKomma(w) : w)).join(' ');
+    return keuzes.map((i) => v.woorden[i]).join(' ') || '(niets)';
   }
 
   // Hoofdletters, spaties en een krullende apostrof van de tablet tellen niet.
@@ -601,6 +676,20 @@
         if (i === v.goed) b.classList.add('is-goed');
         else if (i === keuze) b.classList.add('is-fout');
       });
+    } else if (v.vorm === 'komma' || v.vorm === 'tik') {
+      const goede = v.vorm === 'komma' ? v.goedeGaten : v.goedeWoorden;
+      goed = goede.length === keuze.length && goede.every((x) => keuze.includes(x));
+      const sel = v.vorm === 'komma' ? '[data-gat]' : '[data-woord]';
+      $('#m-kaart').querySelectorAll(sel).forEach((b) => {
+        const n = Number(b.dataset.gat ?? b.dataset.woord);
+        b.disabled = true;
+        const moet = goede.includes(n);
+        const gekozen = keuze.includes(n);
+        b.classList.toggle('is-goed', moet && gekozen);
+        b.classList.toggle('is-fout', gekozen && !moet);
+        b.classList.toggle('is-gemist', moet && !gekozen);
+      });
+      juist = zinTekst(v, goede);
     } else {
       const veld = $('#m-veld');
       veld.disabled = true;
@@ -614,7 +703,8 @@
       }
       veld.classList.add(goed ? 'is-goed' : 'is-fout');
     }
-    antwoorden[vraagNr] = { goed, gegeven: v.vorm === 'mc' ? v.opties[keuze] : keuze, juist: v.vorm === 'mc' ? v.opties[v.goed] : juist };
+    const gegeven = v.vorm === 'mc' ? v.opties[keuze] : (v.vorm === 'komma' || v.vorm === 'tik') ? zinTekst(v, keuze) : keuze;
+    antwoorden[vraagNr] = { goed, gegeven, juist: v.vorm === 'mc' ? v.opties[v.goed] : juist };
     if (HERHAAL.has(onderdeel.id) && !v.oefen) {
       if (!goed) onthoudFout(onderdeel.id, v.bron.dag, v.bron.nr);
       else if (v.herhaling) vergeetFout(onderdeel.id, v.bron.dag, v.bron.nr);
@@ -634,7 +724,7 @@
     fb.className = `feedback ${goed ? 'goed' : 'fout'}`;
     $('#m-feedback-kop').textContent = goed
       ? (v.oefen ? 'Goed zo, nu snap je hem!' : kies(MOCHI.goed))
-      : (juist ? `Het goede antwoord is: ${juist}` : MOCHI.fout);
+      : (juist && v.vorm !== 'komma' && v.vorm !== 'tik' ? `Het goede antwoord is: ${juist}` : MOCHI.fout);
     $('#m-feedback-uitleg').textContent = v.uitleg;
     panda('#panda-oefen', goed ? 'juich' : 'troost');
     zeg(goed ? kies(MOCHI.goed) : kies(MOCHI.leerFout));

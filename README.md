@@ -369,6 +369,29 @@ blijven) en voegt hun referentieniveaus toe. De plus-sommen staan in
 `rekensommen.js` (`PLUS`). Na hun dag doen de pittige werkwoordzinnen ook mee in
 de Werkwoordenjacht.
 
+### Vanaf 8 december: alleen nog IEP-onderdelen, met Zinnen erbij
+
+De woordrij en hardop lezen (technisch lezen) komen niet op de
+IEP-doorstroomtoets. Vanaf dag 50 vallen ze weg, en komt er een onderdeel
+**📝 Zinnen** bij: elke dag zes vragen over taalverzorging, om en om
+leestekens en grammatica, de laatste twee 🔥 extra pittig.
+
+| Vorm | Wat het kind doet | Soorten |
+| --- | --- | --- |
+| Komma | Tikt de gaten tussen de woorden aan waar een komma hoort (soms meer dan één). | opsomming, twee persoonsvormen naast elkaar, aanspreking, bijstelling, directe rede |
+| Tikken | Tikt de persoonsvorm of alle woorden van het onderwerp aan. | persoonsvorm, onderwerp |
+| Welke zin is goed? | Kiest uit drie versies van dezelfde zin. | aanhalingstekens, leestekens, zinsbouw |
+| Welk woord? | Kiest het woord voor het gat. | hun/zij/hen, die/dat, dan/als, enkelvoud of meervoud |
+
+Net als bij de andere onderdelen: bij een fout de uitleg en een regelkaart
+(`MOCHI_REGELS.zinnen` in `mochi-uitleg.js`), een oefenvraag van dezelfde
+soort, en later een 🔁 herhaling. De stof staat in `mochi-zinnen.js`.
+Vragen bij de tekst opent nu zelf de tekst om eerst te lezen, omdat hardop
+lezen er niet meer voor zit. Een dag heeft zo zes onderdelen
+(`MOCHI.onderdelenVan`), samen ± 54 minuten; de ouderpagina zet een streepje
+in het rooster bij onderdelen die op een dag niet horen. De Zinnen-vragen
+hebben nog geen referentieniveau.
+
 ### Werkwoordenjacht: extra oefenen met werkwoorden
 
 Op het startscherm van Mochi staat een knop naar de **🎯 Werkwoordenjacht**
@@ -515,6 +538,7 @@ in `.env`. De API-sleutel heeft alleen de permissie *text-to-speech* nodig.
 | `mochi-spelling.js` | De werkwoordzinnen en spellingwoorden per dag, en de woorden voor de woordrij. |
 | `mochi-lezen-2.js`, `mochi-spelling-2.js` | De oefenstof voor dag 15–88 (3 november – 15 januari), achter de eerste 14 dagen gezet. |
 | `mochi-pittig.js` | De extra pittige werkwoordzinnen en woorden vanaf 8 december, en de niveaus daarvan en van de plus-sommen. |
+| `mochi-zinnen.js` | Zinnen: leestekens en zinsbouw per dag vanaf 8 december (komma's plaatsen, woorden aantikken, welke zin of welk woord). |
 | `rekensommen.js` | Maakt de rekensommen van elke dag, met antwoord en uitleg. |
 | `zinnen.js` | De vaste, opneembare zinnen van Kaia: reacties na een vraag en de eindschermen. |
 | `capybara.js` | Kaia als SVG, met zes stemmingen. |

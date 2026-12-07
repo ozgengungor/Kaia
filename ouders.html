@@ -53,6 +53,7 @@
   .cel.midden { background: var(--oranje-licht); color: var(--oranje); font-weight: 700; }
   .cel.laag { background: var(--rood-licht); color: var(--rood); font-weight: 700; }
   .cel.leeg { color: var(--zacht); opacity: .5; }
+  .cel.niet { color: var(--zacht); opacity: .25; }
   .cel.info { font-weight: 600; }
   .rooster td:first-child, #dagen td:first-child { white-space: nowrap; }
   tr.vandaag td:first-child { font-weight: 700; }
@@ -397,8 +398,10 @@
     const rijen = [];
     for (const d of weken[roosterWeek]) {
       const sleutel = dagSleutel(datumVan(d).toISOString());
+      const vanDeDag = new Set(MOCHI.onderdelenVan(d).map((o) => o.id));
       const cellen = MOCHI.onderdelen.map((o) => {
         const k = klaar.get(`${d}:${o.id}`);
+        if (!k && !vanDeDag.has(o.id)) return '<td class="cel niet" title="Hoort niet bij deze dag">–</td>';
         if (!k) return '<td class="cel leeg">·</td>';
         if (k.totaal) {
           const p = pct(k.score, k.totaal);
@@ -412,7 +415,7 @@
     }
     doel.innerHTML = `<div class="kaart"><h2>Rooster</h2>
       <div class="balk"><select id="rooster-week" aria-label="Week">${weken.map((w, i) =>
-        `<option value="${i}" ${i === roosterWeek ? 'selected' : ''}>Week ${i + 1}: ${datumKort(w[0])} – ${datumKort(w[w.length - 1])} · ${w.filter((d) => MOCHI.onderdelen.every((o) => klaar.has(`${d}:${o.id}`))).length}/${w.length} dagen af</option>`).join('')}</select></div>
+        `<option value="${i}" ${i === roosterWeek ? 'selected' : ''}>Week ${i + 1}: ${datumKort(w[0])} – ${datumKort(w[w.length - 1])} · ${w.filter((d) => MOCHI.onderdelenVan(d).every((o) => klaar.has(`${d}:${o.id}`))).length}/${w.length} dagen af</option>`).join('')}</select></div>
       <p class="sub" style="margin-top:-.4rem">Groen ≥ 80% · oranje ≥ 55% · rood daaronder. Woordrij: aantal woorden in één minuut (w) · hardop lezen: woorden per minuut (wpm).</p>
       <div class="rooster-wrap"><table class="rooster"><thead><tr><th>Dag</th>${MOCHI.onderdelen.map((o) =>
         `<th class="kop" title="${esc(o.titel)} · ${esc(o.toets)}">${o.emoji}<span class="kop-woord"><br>${esc(o.titel.split(' ')[0])}</span></th>`).join('')}</tr></thead>

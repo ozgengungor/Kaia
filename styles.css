@@ -467,6 +467,30 @@ body.groep-mochi .balk { background: rgba(242,247,242,.92); }
 .m-overzicht small { color: var(--inkt-zacht); }
 #scherm-m-oefen .onderbalk { gap: 10px; }
 
+/* ---------- Mochi: Zinnen (komma's plaatsen, woorden aantikken) ---------- */
+.m-zinwoorden { font-size: 1.2em; line-height: 2.4; margin: 6px 0 0; }
+.m-komma-zin { display: flex; flex-wrap: wrap; align-items: baseline; row-gap: 4px; column-gap: .3em; }
+.m-eenheid { display: inline-flex; align-items: baseline; white-space: nowrap; }
+.m-gat-knop {
+  width: 26px; height: 34px; margin: 0 2px; padding: 0; vertical-align: baseline; cursor: pointer;
+  border: 2px dashed var(--rand); border-radius: 8px; background: transparent; color: transparent;
+  font: inherit; font-weight: 800; line-height: 1;
+}
+.m-gat-knop:hover:not(:disabled) { border-color: var(--oranje); }
+.m-gat-knop.is-aan { border-style: solid; border-color: var(--oranje); background: var(--oranje-licht); color: var(--inkt); }
+.m-tik-woord {
+  font: inherit; color: var(--inkt); cursor: pointer; padding: 2px 8px; margin: 2px 0;
+  border: 2px solid var(--rand); border-radius: 10px; background: var(--papier);
+}
+.m-tik-woord:hover:not(:disabled) { border-color: var(--oranje); }
+.m-tik-woord.is-aan { border-color: var(--oranje); background: var(--oranje-licht); font-weight: 700; }
+.m-gat-knop:disabled, .m-tik-woord:disabled { cursor: default; }
+.m-gat-knop.is-goed, .m-tik-woord.is-goed { border-style: solid; border-color: var(--groen); background: var(--groen-licht); color: var(--groen-diep); }
+.m-gat-knop.is-fout, .m-tik-woord.is-fout { border-style: solid; border-color: var(--rood); background: var(--rood-licht); color: var(--rood); }
+.m-tik-woord.is-fout { text-decoration: line-through; }
+.m-gat-knop.is-gemist, .m-tik-woord.is-gemist { border-style: dashed; border-color: var(--groen); color: var(--groen-diep); background: transparent; }
+.m-gat-knop:not(.is-aan):not(.is-goed):not(.is-fout):not(.is-gemist) span { visibility: hidden; }
+
 /* ---------- Werkwoordenjacht (werkwoordspel.js) ---------- */
 .ws-ingang, .ws-mix, .ws-soort {
   width: 100%; display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; text-align: left;

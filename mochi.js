@@ -9,7 +9,10 @@
  *   rekensommen.js     de rekensommen (die worden per dag uitgerekend)
  * De logica zit in toetstraining.js.
  *
- * Elke dag doet alle zeven toetsen mee, samen zo'n 48 minuten. Sinds de
+ * Tot en met 7 december deden alle zeven toetsen mee. Vanaf 8 december
+ * (dag 50) alleen nog wat er op de IEP-toets komt: de woordrij en hardop lezen
+ * vallen weg, en Zinnen (leestekens en zinsbouw, mochi-zinnen.js) komt erbij;
+ * zie onderdelenVan onderaan. Tot dan was het zo: zo'n 48 minuten. Sinds de
  * IEP-doorstroomtoets (januari) het doel is, zijn begrijpend lezen,
  * werkwoorden, rekenen en woorden verdubbeld met moeilijkere vragen. De tijd is
  * verdeeld naar de uitslag van de vorige toets: waar het kind een C haalde
@@ -39,19 +42,26 @@ const MOCHI = {
   onderdelen: [
     {
       id: 'woordrij', titel: 'Woordrij', emoji: '⚡', toets: 'Technisch lezen woorden', uitslag: 'B', minuten: 2,
+      tot: 49,   // niet op de IEP-toets: vanaf 8 december niet meer
       uitleg: 'Lees in één minuut zoveel woorden als je kunt, hardop.',
       pittig: { uitleg: 'Lees in één minuut zoveel woorden als je kunt, hardop. De rij begint nu meteen met langere woorden.' },
       tip: 'Lees hardop en zo snel als je kunt, maar wel goed. Een woord fout? Verbeter het en ga door. Je begint bij de korte woorden; ze worden steeds langer.'
     },
     {
       id: 'hardop', titel: 'Hardop lezen', emoji: '🗣️', toets: 'Technisch lezen tekst', uitslag: 'A', minuten: 2,
+      tot: 49,   // niet op de IEP-toets: vanaf 8 december niet meer
       uitleg: 'Lees de tekst van vandaag hardop voor, met de stopwatch aan.',
       tip: 'Lees de tekst hardop voor, alsof je hem voorleest aan de klas. Let op de punten en komma\'s: daar adem je even.'
     },
     {
       id: 'tekst', titel: 'Vragen bij de tekst', emoji: '🔍', toets: 'Begrijpend lezen', uitslag: 'B', minuten: 7,
       uitleg: 'Zes vragen over de tekst die je net hardop las. De laatste drie zijn pittig, net als bij de IEP-toets.',
-      tip: 'Lees de vraag goed, en zoek dan het stukje in de tekst waar het antwoord staat. Kijk naar alle antwoorden voordat je kiest.'
+      tip: 'Lees de vraag goed, en zoek dan het stukje in de tekst waar het antwoord staat. Kijk naar alle antwoorden voordat je kiest.',
+      pittig: {
+        minuten: 10,
+        uitleg: 'Lees eerst de tekst van vandaag rustig door. Daarna zes vragen; de laatste drie zijn pittig, net als bij de IEP-toets.',
+        tip: 'Lees eerst de hele tekst rustig door. Bij elke vraag kun je hem weer openklappen. Zoek het stukje waar het antwoord staat, en kijk naar alle antwoorden voordat je kiest.'
+      }
     },
     {
       id: 'werkwoorden', titel: 'Werkwoorden', emoji: '✍️', toets: 'Spelling werkwoorden', uitslag: 'C', minuten: 11,
@@ -61,6 +71,12 @@ const MOCHI = {
         minuten: 13,
         uitleg: 'Veertien zinnen: eerst twee 🧱 basiszinnen om op te warmen, dan tien van vandaag, en als laatste twee 🔥 extra pittige.'
       }
+    },
+    {
+      id: 'zinnen', titel: 'Zinnen', emoji: '📝', toets: 'Taalverzorging (IEP)', uitslag: '–', minuten: 6,
+      vanaf: 49,   // nieuw vanaf 8 december, in plaats van woordrij en hardop lezen
+      uitleg: 'Zes vragen over leestekens en zinsbouw: waar hoort de komma, wat is de persoonsvorm, hun of zij? De laatste twee zijn 🔥 extra pittig.',
+      tip: 'Lees de hele zin eerst hardop in je hoofd. Bij een komma: waar adem je even, en welke regel past? Bij de persoonsvorm: maak er een vraag van, of zet de zin in een andere tijd.'
     },
     {
       id: 'rekenen', titel: 'Rekenen', emoji: '🧮', toets: 'Rekenen-wiskunde', uitslag: 'C', minuten: 13,
@@ -97,11 +113,11 @@ const MOCHI = {
   naEinde: 'Het plan is af: je bent klaar voor de toets. Wat heb je hard gewerkt! Je mag alle dagen nog een keer doen.',
   dagIntro: [
     'Dit is het plan voor dag {dag}. Begin maar bovenaan, dan doe je ze in een handige volgorde.',
-    'Dag {dag}! Zeven korte stukjes. Neem gerust een pauze tussendoor.',
-    'Klaar voor dag {dag}? We beginnen met opwarmen: hardop lezen.'
+    'Dag {dag}! {aantal} korte stukjes. Neem gerust een pauze tussendoor.',
+    'Klaar voor dag {dag}? Doe ze in je eigen tempo, en neem af en toe een slokje water.'
   ],
   dagKlaar: [
-    'Dag {dag} is af! Alle zeven onderdelen gedaan. Ik ben trots op je!',
+    'Dag {dag} is af! Alle {aantal} onderdelen gedaan. Ik ben trots op je!',
     'Helemaal klaar voor vandaag. Tijd voor bamboe! Morgen gaan we verder.'
   ],
   goed: ['Goed zo!', 'Helemaal goed!', 'Ja, precies!', 'Knap gedaan!', 'Top!'],
@@ -119,5 +135,9 @@ const MOCHI = {
     laag: 'Dit was pittig, en juist daarom oefenen we het. Morgen weer een stapje verder!'
   }
 };
+
+// De onderdelen van één dag: woordrij en hardop lezen tot 8 december, Zinnen
+// vanaf 8 december.
+MOCHI.onderdelenVan = (nr) => MOCHI.onderdelen.filter((o) => (o.vanaf || 0) <= nr && nr < (o.tot === undefined ? Infinity : o.tot));
 
 if (typeof module !== 'undefined') { module.exports = { MOCHI }; }

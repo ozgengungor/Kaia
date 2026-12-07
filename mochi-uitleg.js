@@ -383,6 +383,114 @@ const MOCHI_REGELS = {
       voorbeelden: ['Rooster + advertentie: op welke dag kan zij naar allebei?'],
       truc: 'Schrijf het antwoord uit tekst 1 even op voordat je tekst 2 leest.'
     }
+  },
+
+  // Zinnen (vanaf 8 december): leestekens en zinsbouw, per soort.
+  zinnen: {
+    komma: {
+      titel: 'Waar hoort een komma?',
+      regel: 'Een komma zet je op een paar vaste plekken. Twijfel je, kijk dan welke regel past.',
+      stappen: [
+        'Een opsomming: een komma tussen de dingen, maar niet vóór en of of (appels, peren en bananen).',
+        'Twee persoonsvormen naast elkaar: daartussen een komma (Als het sneeuwt, gaan we sleeën).',
+        'Je spreekt iemand aan, of je begint met ja, nee of hé: komma erna (Noor, kom je? Ja, dat klopt).',
+        'Een stukje extra uitleg midden in de zin: komma ervoor en erna (Mijn oom, de bakker, bakt oliebollen).',
+        'Iemand zegt iets en daarna staat wie het zei: de komma komt binnen de aanhalingstekens ("Kom op," riep de trainer).'
+      ],
+      voorbeelden: ['Als de vijver bevroren is, gaan we schaatsen.', 'We kochten slingers, kaarsjes en een piek.', 'Juf, mag ik iets vragen?'],
+      truc: 'Zoek de persoonsvormen. Staan er twee vlak naast elkaar, dan zet je er een komma tussen.'
+    },
+    aanhalingstekens: {
+      titel: 'Aanhalingstekens: wat iemand precies zegt',
+      regel: 'Wat iemand letterlijk zegt, zet je tussen aanhalingstekens. Het begint met een hoofdletter, en het leesteken van wat er gezegd wordt staat binnen de aanhalingstekens.',
+      stappen: [
+        'Staat wie het zegt vooraan? Dan een dubbele punt: Mama zei: "We gaan eten."',
+        'Staat wie het zegt erachter? Dan eindigt het gezegde met een komma, vraagteken of uitroepteken binnen de aanhalingstekens: "We gaan eten," zei mama.',
+        'Is het gezegde in tweeën geknipt? Het tweede stuk begint met een kleine letter: "Kom je," vroeg ze, "of blijf je?"'
+      ],
+      voorbeelden: ['Opa vroeg: "Wie wil er nog een oliebol?"', '"Ik!" riep mijn broertje.', '"Kijk," zei Noor, "het sneeuwt."'],
+      truc: 'Het leesteken hoort bij wat er gezegd wordt, dus het staat binnen de aanhalingstekens.'
+    },
+    leestekens: {
+      titel: 'Punt, vraagteken, uitroepteken en dubbele punt',
+      regel: 'Aan het eind van een zin staat een punt, een vraagteken (een vraag) of een uitroepteken (iets roepen). Een dubbele punt komt vóór een opsomming of een uitleg.',
+      stappen: [
+        'Stelt de zin echt een vraag aan iemand? Dan een vraagteken.',
+        'Vertel je alleen dát je iets vraagt of je afvraagt (Ik vraag me af of het gaat sneeuwen)? Dan een punt.',
+        'Na een punt, vraagteken of uitroepteken begint de volgende zin met een hoofdletter. Na een dubbele punt niet (behalve als er iemand iets zegt).'
+      ],
+      voorbeelden: ['Gaat het morgen sneeuwen?', 'Ik vraag me af of het morgen gaat sneeuwen.', 'Neem mee: een muts, een sjaal en handschoenen.'],
+      truc: 'Kun je de zin met "ja" of "nee" beantwoorden, of stel je hem echt aan iemand? Dan is het een vraag.'
+    },
+    persoonsvorm: {
+      titel: 'De persoonsvorm vinden',
+      regel: 'De persoonsvorm is het werkwoord dat verandert als je de zin in een andere tijd zet, of als je het onderwerp meervoud maakt. In een gewone zin staat hij vooraan of op de tweede plek.',
+      stappen: [
+        'Maak er een vraag van: het woord dat vooraan komt, is de persoonsvorm (Hij fietst naar school → Fietst hij naar school?).',
+        'Of zet de zin in een andere tijd: het woord dat verandert, is de persoonsvorm (fietst → fietste).',
+        'Er is maar één persoonsvorm per zin (zonder bijzin). De andere werkwoorden zijn geen persoonsvorm (Ik heb gefietst: heb).'
+      ],
+      voorbeelden: ['Mijn broer heeft de boom versierd. → heeft', 'Morgen gaan we schaatsen. → gaan'],
+      truc: 'Dit is ook stap 1 bij de werkwoorden: eerst de persoonsvorm, dan het onderwerp, dan pas d of t.'
+    },
+    onderwerp: {
+      titel: 'Het onderwerp vinden',
+      regel: 'Het onderwerp is wie of wat iets doet of is. Het past bij de persoonsvorm: enkelvoud bij enkelvoud, meervoud bij meervoud.',
+      stappen: [
+        'Zoek eerst de persoonsvorm.',
+        'Vraag: wie of wat + persoonsvorm? (Gisteren vond de buurjongen een sleutel. Wie vond? → de buurjongen)',
+        'Neem alle woorden mee die erbij horen: de doos met kerstballen, mijn kleine broertje.',
+        'Check: maak de persoonsvorm meervoud. Het onderwerp moet dan ook meervoud worden.'
+      ],
+      voorbeelden: ['Morgen komen mijn opa en oma. → mijn opa en oma', 'De doos met kerstballen staat op zolder. → de doos met kerstballen'],
+      truc: 'Het onderwerp staat niet altijd vooraan! Na woorden als morgen, gisteren of daarom komt het pas na de persoonsvorm.'
+    },
+    voornaamwoord: {
+      titel: 'Hun, zij, hen, die en dat',
+      regel: 'Zij doet iets (onderwerp). Hun is van hen, of: aan hen. Hen gebruik je na een voorzetsel. Die hoort bij een de-woord, dat bij een het-woord.',
+      stappen: [
+        'Doen ze zelf iets? Dan zij: Zij hebben gewonnen (nooit: hun hebben).',
+        'Is het van hen? Dan hun: hun fietsen. Geef je iets aan hen? Ook hun: Ik geef hun een cadeau.',
+        'Staat er een voorzetsel voor (met, voor, bij, aan, naar)? Dan hen: Ik ga met hen mee.',
+        'De-woord → die (de jongen die …). Het-woord → dat (het meisje dat …, het boek dat …).'
+      ],
+      voorbeelden: ['Zij komen morgen.', 'Ik heb hun een kaart gestuurd.', 'Dat cadeau is voor hen.', 'Het huis dat op de hoek staat.'],
+      truc: 'Twijfel je tussen hun en zij? Vervang het door "wij" of "ons": wij hebben → zij hebben; ons fietsen → hun fietsen.'
+    },
+    vergelijken: {
+      titel: 'Dan of als?',
+      regel: 'Is iets anders (groter, kleiner, beter, meer)? Dan gebruik je dan. Is iets hetzelfde (even groot, net zo snel, zo)? Dan gebruik je als.',
+      stappen: [
+        'Staat er een woord met -er (groter, sneller) of meer, minder, ander? → dan.',
+        'Staat er even, net zo of zo? → als.',
+        'Na dan of als komt ik, jij, hij (niet mij, jou, hem): Hij is groter dan ik (ben).'
+      ],
+      voorbeelden: ['Mijn zus is ouder dan ik.', 'Het is even koud als gisteren.', 'Ik schaats net zo snel als jij.'],
+      truc: 'Maak de zin af in je hoofd: groter dan ik ben. "Groter dan mij ben" kan niet, dus is het ik.'
+    },
+    congruentie: {
+      titel: 'Enkelvoud of meervoud?',
+      regel: 'De persoonsvorm past bij het onderwerp. Eén ding of persoon: enkelvoud. Meer: meervoud. Kijk naar het belangrijkste woord van het onderwerp.',
+      stappen: [
+        'Zoek het hele onderwerp: Het pakket met boeken …',
+        'Wat is het hoofdwoord? Het pakket (niet de boeken).',
+        'Eén pakket → enkelvoud: Het pakket met boeken staat in de gang.',
+        'Iedereen, niemand, iemand en elk zijn enkelvoud: Iedereen heeft zin in de vakantie.'
+      ],
+      voorbeelden: ['De kinderen van mijn buurvrouw spelen buiten.', 'De doos met kerstballen staat op zolder.', 'Niemand weet het antwoord.'],
+      truc: 'Haal het stukje met "met", "van" of "uit" even weg: De doos staat op zolder. Dan hoor je het meteen.'
+    },
+    zinsbouw: {
+      titel: 'Een goede zin bouwen',
+      regel: 'In een hoofdzin staat de persoonsvorm op de tweede plek. Begint de zin met iets anders dan het onderwerp, dan komt het onderwerp ná de persoonsvorm. In een bijzin (met omdat, als, dat …) staat de persoonsvorm achteraan.',
+      stappen: [
+        'Hoofdzin: Ik ga morgen schaatsen. Morgen ga ik schaatsen (niet: Morgen ik ga).',
+        'Bijzin: …, omdat ik ziek ben (niet: omdat ik ben ziek).',
+        'Eén ontkenning is genoeg: Ik heb niemand gezien (niet: Ik heb niet niemand gezien).'
+      ],
+      voorbeelden: ['Na de vakantie begint de toets.', 'Ik blijf thuis, omdat het zo glad is.'],
+      truc: 'Tel de stukjes: wat staat er vóór de persoonsvorm? Dat is precies één zinsdeel.'
+    }
   }
 };
 
