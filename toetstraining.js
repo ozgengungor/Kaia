@@ -282,7 +282,14 @@
       return lezen.hardop.vragen.map((v) => ({ vorm: 'mc', label: v.vaardigheid, ...v, lade: lezen.hardop }));
     }
     if (id === 'kort') {
-      return lezen.kort.flatMap((t) => t.vragen.map((v) => ({ vorm: 'mc', label: v.vaardigheid, ...v, kort: t })));
+      // Vragen die twee teksten combineren tonen ook de andere tekst(en) van
+      // die dag, en de lange tekst (dichtgeklapt) voor als er naar dat verhaal
+      // verwezen wordt.
+      const tweeTeksten = (v) => /vergelijk|twee teksten|schema en tekst/i.test(v.vaardigheid) || /beide teksten|kijk ook naar/i.test(v.vraag);
+      return lezen.kort.flatMap((t) => t.vragen.map((v) => ({
+        vorm: 'mc', label: v.vaardigheid, ...v, kort: t,
+        ...(tweeTeksten(v) ? { ookKort: lezen.kort.filter((x) => x !== t), ookLang: lezen.hardop } : {})
+      })));
     }
     if (id === 'werkwoorden') {
       return MOCHI_SPELLING.werkwoorden[dag].map((v) => ({
@@ -569,10 +576,18 @@
           <article class="tekst tekst-klein">${tekstVan(v.lade.alineas)}</article>
         </details>`;
     } else if (v.kort) {
-      context = `<article class="tekst tekst-klein m-kort">
-          <p class="m-kort-kop"><span class="label">${escapeHtml(v.kort.soort)}</span> <b>${escapeHtml(v.kort.titel)}</b></p>
-          ${tekstVan(v.kort.tekst)}
+      const kortHtml = (t) => `<article class="tekst tekst-klein m-kort">
+          <p class="m-kort-kop"><span class="label">${escapeHtml(t.soort)}</span> <b>${escapeHtml(t.titel)}</b></p>
+          ${tekstVan(t.tekst)}
         </article>`;
+      context = kortHtml(v.kort);
+      if (v.ookKort) {
+        context += v.ookKort.map((t) => `<p class="m-kort-ook">En de andere tekst:</p>${kortHtml(t)}`).join('');
+        context += `<details class="tekst-lade m-lade">
+            <summary>📄 Lange tekst van vandaag: ${escapeHtml(v.ookLang.titel)}</summary>
+            <article class="tekst tekst-klein">${tekstVan(v.ookLang.alineas)}</article>
+          </details>`;
+      }
     }
 
     let antwoord = '';

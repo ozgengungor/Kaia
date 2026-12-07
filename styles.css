@@ -435,6 +435,7 @@ body.groep-mochi .balk { background: rgba(242,247,242,.92); }
 .m-kort { margin-bottom: 16px; }
 .m-kort-kop { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 .m-kort-kop::before { display: none; }
+.m-kort-ook { margin: 4px 0 8px; font-weight: 700; }
 .m-gat { display: inline-block; min-width: 4ch; border-bottom: 3px solid var(--oranje); text-align: center; }
 .invul-zin + .opties { margin-top: 14px; }
 .m-getal-rij { display: flex; align-items: center; gap: 8px; font-size: 1.2em; margin: 0; }
