@@ -32,6 +32,11 @@
 
   let voortgang = laad(OPSLAG, null) || { dagen: {} };
   MochiReis.init({ voortgang: () => voortgang });
+  // De speeltuin gaat open als de dag van vandaag klaar is (of het plan voorbij is).
+  MochiSpeeltuin.init({
+    open: () => { const nu = vandaagNr(); return nu >= MOCHI.dagen || (nu >= 0 && dagKlaar(nu)); },
+    terug: () => toonStart()
+  });
   let dagNr = 0;            // de dag die open is (0 = 20 oktober)
   let onderdeel = null;     // het onderdeel dat open is
   let soort = null;         // 'woordrij' | 'hardop' | 'vragen'
@@ -145,6 +150,8 @@
     panda('#panda-start', praatje ? 'juich' : 'zwaai');
     $('#m-reis').innerHTML = MochiReis.kaartHtml();
     $('#mr-naar-kast').addEventListener('click', toonKast);
+    $('#m-speeltuin').innerHTML = MochiSpeeltuin.ingangHtml();
+    $('#m-naar-speeltuin').addEventListener('click', () => MochiSpeeltuin.toon());
     $('#m-welkom').textContent = praatje
       || (nu < 0 ? MOCHI.voorBegin : nu >= MOCHI.dagen ? MOCHI.naEinde : vul(kies(MOCHI.welkom)));
 
@@ -1039,7 +1046,11 @@
   function toonVerrassing() {
     const cadeau = verrassing;
     verrassing = null;
-    MochiReis.tekenVerrassing($('#mr-verrassing-inhoud'), cadeau, () => toonStart());
+    // Na het cadeautje is de speeltuin open: daar gaan we meteen heen.
+    MochiReis.tekenVerrassing($('#mr-verrassing-inhoud'), cadeau, () => (
+      MochiSpeeltuin.isOpen() && MochiSpeeltuin.beurtenOver()
+        ? MochiSpeeltuin.toon('De dag is klaar, dus de speeltuin is open! Kies maar een spelletje. 🎡')
+        : toonStart()));
     toonScherm('scherm-m-verrassing');
   }
 
@@ -1100,4 +1111,25 @@
     // Voor de Werkwoordenjacht (werkwoordspel.js): dezelfde uitleg bij een fout.
     hulp: { kaartHtml, markeerVerschil, diagnoseWerkwoord }
   };
+
+  // Proefmodus van de speeltuin voor ouders (/?speeltuin=proef, vanaf
+  // ouders.html). Alleen met een geldig inlogtoken van de ouderpagina in
+  // deze browser; anders gebeurt er niets.
+  if (new URLSearchParams(location.search).get('speeltuin') === 'proef') {
+    let token = '';
+    try { token = localStorage.getItem('lezen-met-kaia:ouders:token') || ''; } catch (e) { /* geen opslag */ }
+    // Pas als de pagina helemaal geladen is: dan staat het "Wie oefent er?"-venster
+    // er al, en kan het weg (de ouder hoeft geen kind te kiezen).
+    const geladen = document.readyState === 'loading'
+      ? new Promise((klaar) => document.addEventListener('DOMContentLoaded', klaar)) : Promise.resolve();
+    Promise.all([fetch('/api/ouder', { cache: 'no-store', headers: { Authorization: `Bearer ${token}` } }), geladen])
+      .then(([r]) => new Promise((klaar) => setTimeout(() => klaar(r), 0)))
+      .then((r) => {
+        if (!r.ok) throw new Error('niet ingelogd');
+        document.querySelector('.groep-kaart[data-groep="mochi"]').click();
+        document.querySelectorAll('.profiel-laag').forEach((l) => { l.hidden = true; });
+        MochiSpeeltuin.toonProef();
+      })
+      .catch(() => history.replaceState(null, '', location.pathname));
+  }
 })();

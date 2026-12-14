@@ -128,6 +128,7 @@
       </div>
       <div class="balk" style="margin:0">
         <button class="knop" id="ververs" type="button">↻ Ververs</button>
+        <button class="knop" id="speeltuin-proef" type="button" title="Alle spelletjes uitproberen; telt niet mee">🎡 Speeltuin uitproberen</button>
         <button class="knop" id="uitloggen" type="button">Uitloggen</button>
       </div>
     </header>
@@ -529,6 +530,8 @@
   $('#fout-filter').addEventListener('change', () => { foutenGetoond = 25; teken(); });
   $('#meer').addEventListener('click', () => { foutenGetoond += 50; teken(); });
   $('#ververs').addEventListener('click', laad);
+  // Mochi's Speeltuin in proefmodus: de app controleert het inlogtoken (zelfde browser).
+  $('#speeltuin-proef').addEventListener('click', () => window.open('/?speeltuin=proef', '_blank'));
   $('#uitloggen').addEventListener('click', () => { schrijf(TOKEN, null); alles = []; $('#beheer').hidden = true; toonInlog(); });
 
   /* ---------- Beheer (alleen de beheerder) ---------- */

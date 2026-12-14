@@ -395,6 +395,7 @@
     <h1 class="titel">Op weg naar de IEP-toets</h1>
 
     <div id="m-reis"></div>
+    <div id="m-speeltuin"></div>
 
     <button type="button" class="ws-ingang" id="m-naar-spel">
       <span class="ws-ingang-emoji">🎯</span>
@@ -417,6 +418,23 @@
     <button class="terugknop" data-m-start>← Terug naar de reis</button>
     <h1 class="titel">Badges en Mochi's kast</h1>
     <div id="mr-kast-inhoud"></div>
+  </section>
+
+  <!-- ================= MOCHI: DE SPEELTUIN (speeltuin.js) ================= -->
+  <section class="scherm" id="scherm-m-speeltuin">
+    <button class="terugknop" id="sp-terug">← Terug naar de reis</button>
+    <div id="sp-speeltuin"></div>
+  </section>
+
+  <section class="scherm" id="scherm-m-spel">
+    <div class="sp-kop">
+      <button type="button" class="sp-stop" id="sp-stop">✕ Stoppen</button>
+      <span class="sp-titel" id="sp-titel"></span>
+      <span class="sp-levens" id="sp-levens" hidden></span>
+      <span class="sp-score" id="sp-score"></span>
+    </div>
+    <div class="sp-veld" id="sp-veld"></div>
+    <div class="sp-einde" id="sp-einde" hidden></div>
   </section>
 
   <!-- ================= MOCHI: HET CADEAUTJE NA EEN DAG ================= -->
@@ -532,6 +550,13 @@
 <script src="spellen.js"></script>
 <script src="werkplaats.js"></script>
 <script src="mochi-reis.js"></script>
+<script src="speeltuin.js"></script>
+<script src="spel-strips.js"></script>
+<script src="spel-bamboebaan.js"></script>
+<script src="spel-spelonk.js"></script>
+<script src="spel-strip.js"></script>
+<script src="spel-sommensprong.js"></script>
+<script src="spel-glijbaan.js"></script>
 <script src="toetstraining.js"></script>
 <script src="werkwoordspel.js"></script>
 </body>

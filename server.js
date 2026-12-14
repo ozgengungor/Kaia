@@ -7,6 +7,8 @@
 //                      eigen kinderen; de beheerder ziet alles)
 //   POST /api/login    inloggen op de ouderpagina
 //   POST /api/koppel   een tablet koppelen aan een gezin met de koppelcode
+//   GET  /api/ouder    is dit een geldig inlogtoken? (voor de proefmodus van
+//                      Mochi's Speeltuin)
 //   GET/POST /api/beheer  gezinnen en kinderen beheren (alleen de beheerder)
 //
 // Alles staat in DATA_DIR: logboek.jsonl (de antwoorden), gezinnen.json (de
@@ -367,6 +369,7 @@ const ROUTES = {
   'GET /api/log': logOphalen,
   'POST /api/login': inloggen,
   'POST /api/koppel': koppelen,
+  'GET /api/ouder': (req, res) => (leesToken(req) ? stuurJson(res, 200, { ok: true }) : stuurJson(res, 401, { fout: 'Niet ingelogd.' })),
   'GET /api/beheer': beheer,
   'POST /api/beheer': beheer
 };

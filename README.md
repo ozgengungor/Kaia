@@ -457,6 +457,40 @@ was voordat het spelletje er was, telt mee: bamboe, stappen en badges worden
 de eerste keer uit de bestaande voortgang berekend, met twee cadeautjes als
 welkom. "Voortgang wissen" wist ook de reis.
 
+### Mochi's Speeltuin: spelletjes na het oefenen
+
+Als alle onderdelen van vandaag klaar zijn, gaat de speeltuin open (knop onder
+de kaart; na het cadeautje van de dag ga je er meteen heen). Per dag zijn er
+5 spelletjes, zodat het oefenen het belangrijkste blijft. Elk spelletje levert
+1 bamboe per goed antwoord op (hoogstens 10), er is een record per spel, en
+na afloop staat wat er misging onder "Onthoud deze even".
+
+- 🏃 **Mochi's Bamboebaan** (werkwoorden): Mochi rent naar poorten met twee
+  vormen (wordt / word). Tik links of rechts, veeg of gebruik de pijltjes.
+  De poorten komen steeds sneller; drie keer fout en de ronde is voorbij.
+  Zinnen uit de werkwoorden van Mochi, wat fout ging eerst.
+- 🔦 **Spellingspelonk** (woorden spellen): woorden lichten op in een grot.
+  Tik de fout gespelde kapot, laat de goede staan (die worden edelstenen). Een
+  goed woord kapottikken kost een hartje.
+- 💬 **Mochi's Stripverhaal** (begrijpend lezen): vier plaatjes in de goede
+  volgorde leggen, dan twee signaalwoorden kiezen (maar, daarom, omdat …).
+  Drie verhaaltjes per ronde, uit `spel-strips.js` (30 stuks).
+- 🐸 **Sommensprong** (rekenen): tik op de steen met het goede antwoord
+  voordat je eigen steen zinkt. Van tafels tot procenten, breuken van een
+  getal en kommagetallen.
+- 🛷 **Getallenlijn-glijbaan** (getallen, breuken, procenten): stop Mochi op
+  de getallenlijn bij 3,75, ¾, 60% of 2750. Hoe dichterbij, hoe meer punten.
+
+De speeltuin staat in `speeltuin.js` (open/dicht, beurten, het spelscherm en
+de uitslag), elk spel in een eigen `spel-*.js`. De stand (beurten van vandaag,
+records) staat per kind in localStorage.
+
+Uitproberen als ouder: log in op de ouderpagina en tik op "🎡 Speeltuin
+uitproberen". Dan opent de speeltuin in proefmodus: alle spelletjes staan open,
+ook als de dag nog niet klaar is, en er gaan geen beurten, bamboe of records
+af of bij. Dat werkt alleen in de browser waarin je bent ingelogd (de app
+controleert het inlogtoken via `GET /api/ouder`).
+
 ## Voor ouders: wat is er geoefend?
 
 Elk antwoord dat een kind geeft (bij Kaia, Pluis en Mochi) gaat naar de server:
@@ -589,6 +623,9 @@ in `.env`. De API-sleutel heeft alleen de permissie *text-to-speech* nodig.
 | `niveaus.js` | Zoekt het niveau van een vraag op (voor de app en de ouderpagina). |
 | `toetstraining.js` | De logica van de toetstraining: dagen, woordrij, stopwatch, vragen en voortgang. |
 | `mochi-reis.js` | Mochi's reis: de kaart naar de Toetstop, bamboe, de reeks, badges en de cadeautjes na elke dag. |
+| `speeltuin.js` | Mochi's Speeltuin: gaat open als de dag klaar is, 5 spelletjes per dag, het spelscherm en de uitslag. |
+| `spel-bamboebaan.js`, `spel-spelonk.js`, `spel-strip.js`, `spel-sommensprong.js`, `spel-glijbaan.js` | De vijf spelletjes van de speeltuin. |
+| `spel-strips.js` | De 30 verhaaltjes voor Mochi's Stripverhaal (volgorde en signaalwoorden). |
 | `werkwoordspel.js` | De Werkwoordenjacht: een spel met de werkwoordzinnen van Mochi, met zelfgemaakte foute keuzes. |
 | `server.js` | Server voor lokaal draaien en deployen, met het API voor logboek, inloggen, koppelen en beheer. |
 | `profiel.js` | Wie oefent er: de tablet koppelen aan een gezin en het kind kiezen; voortgang per kind. |

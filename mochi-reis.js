@@ -502,6 +502,8 @@ const MochiReis = (() => {
     feest, zweef, weetjeHtml,
     init, wis, antwoord, onderdeelKlaar, dagIsKlaar, nieuweBadges,
     bamboe: () => st.bamboe,
+    // Bamboe uit Mochi's Speeltuin (speeltuin.js).
+    spelBamboe: (n) => { st.bamboe += Math.max(0, Math.round(n)); bewaarStand(); },
     aan: () => (st ? st.aan.slice() : []),
     welkom: () => {
       if (!st.welkom) return false;
