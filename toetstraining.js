@@ -45,6 +45,8 @@
   let meting = null;        // wat de woordrij of het hardop lezen opleverde
   let bamboeBijStart = 0;   // voor "+12 bamboe" na een onderdeel (mochi-reis.js)
   let verrassing = null;    // het cadeautje als de dag net klaar is
+  let opRij = 0;            // goede antwoorden op rij in dit onderdeel
+  let foutOpRij = 0;
 
   /* ------------------------------------------------------------------ */
   /*  Hulpjes                                                            */
@@ -145,8 +147,6 @@
     $('#mr-naar-kast').addEventListener('click', toonKast);
     $('#m-welkom').textContent = praatje
       || (nu < 0 ? MOCHI.voorBegin : nu >= MOCHI.dagen ? MOCHI.naEinde : vul(kies(MOCHI.welkom)));
-    $('#m-ondertitel').textContent =
-      `Van ${langDatum(0)} tot en met ${langDatum(MOCHI.dagen - 1)}. Vanaf 7 december alleen nog wat er op de IEP-toets komt: lezen, taalverzorging en rekenen, samen ongeveer ${MOCHI.onderdelenVan(Math.max(nu, MOCHI.pittigVanaf)).reduce((s, o) => s + info(o, Math.max(nu, MOCHI.pittigVanaf)).minuten, 0)} minuten per dag.`;
 
     // De dagen per week (maandag t/m zondag). De week van vandaag staat open.
     const houder = $('#m-dagen');
@@ -157,6 +157,10 @@
       weken[weken.length - 1].push(nr);
     }
     const open = Math.min(Math.max(nu, 0), MOCHI.dagen - 1);
+    // De weken van vóór deze week zitten samen in één dichtgeklapt blok.
+    const eerder = document.createElement('details');
+    eerder.className = 'm-eerder';
+    eerder.innerHTML = '<summary>Eerdere weken</summary>';
     weken.forEach((week, w) => {
       const blok = document.createElement('details');
       blok.className = 'm-week';
@@ -178,8 +182,9 @@
         knop.addEventListener('click', () => toonDag(nr));
         rij.appendChild(knop);
       });
-      houder.appendChild(blok);
+      (week[week.length - 1] < open ? eerder : houder).appendChild(blok);
     });
+    if (eerder.children.length > 1) houder.appendChild(eerder);
 
     tekenStand();
     toonScherm('scherm-m-start');
@@ -261,6 +266,9 @@
     stopSpreken();
     stopKlok();
     bamboeBijStart = MochiReis.bamboe();
+    opRij = 0;
+    foutOpRij = 0;
+    $('#m-combo').hidden = true;
     o = info(o);
     onderdeel = o;
     meting = null;
@@ -578,7 +586,10 @@
     const totaal = vragen.filter((_, i) => telt(i)).length;
     const nummer = vragen.slice(0, vraagNr + 1).filter((x) => !x.oefen).length;
     if (v.oefen) zeg('Een oefenvraag van dezelfde soort. Die telt niet mee, dus probeer het gewoon!');
-    else if (vraagNr > 0) zeg(nummer === totaal ? 'De laatste! Je kunt het.' : `Vraag ${nummer} van ${totaal}.`);
+    else if (vraagNr > 0) {
+      zeg(nummer === totaal ? 'De laatste! Je kunt het.'
+        : totaal >= 6 && nummer === Math.ceil(totaal / 2) + 1 ? kies(MOCHI.halverwege) : `Vraag ${nummer} van ${totaal}.`);
+    }
 
     let context = '';
     if (v.lade) {
@@ -757,6 +768,7 @@
     panda('#panda-oefen', goed ? 'juich' : 'troost');
     zeg(goed ? kies(MOCHI.goed) : kies(MOCHI.leerFout));
     tekenStippen();
+    vier(v, goed);
 
     if (!goed) {
       const wat = diagnose(v, v.vorm === 'mc' ? v.opties[keuze] : keuze);
@@ -782,6 +794,40 @@
     fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
+  // Wat er gebeurt na een antwoord, voor de lol: Mochi springt, er vliegt
+  // bamboe rond, en bij antwoorden op rij komt er een vlammetje bij.
+  function vier(v, goed) {
+    const terug = foutOpRij > 0;
+    if (!v.oefen) {
+      opRij = goed ? opRij + 1 : 0;
+      foutOpRij = goed ? 0 : foutOpRij + 1;
+    }
+    const pandaEl = $('#panda-oefen');
+    pandaEl.classList.remove('is-hop', 'is-knik');
+    void pandaEl.offsetWidth;
+    pandaEl.classList.add(goed ? 'is-hop' : 'is-knik');
+
+    const combo = $('#m-combo');
+    combo.hidden = opRij < 3;
+    if (opRij >= 3) {
+      combo.textContent = `🔥 ${opRij} op rij`;
+      combo.classList.remove('is-pop');
+      void combo.offsetWidth;
+      combo.classList.add('is-pop');
+    }
+    if (!goed) {
+      if (foutOpRij >= 2) zeg(kies(MOCHI.tweeFout));
+      return;
+    }
+    const mijlpaal = [10, 8, 5, 3].find((n) => opRij === n || (n === 10 && opRij > 10 && opRij % 5 === 0));
+    if (mijlpaal) zeg(kies(MOCHI.opRij[mijlpaal]));
+    else if (terug && !v.oefen) zeg(kies(MOCHI.terugGoed));
+    const bij = $('#m-kaart').querySelector('.optie.is-goed, .is-goed') || $('#m-feedback');
+    MochiReis.feest({ bij, aantal: mijlpaal ? 22 : 9, groot: Boolean(mijlpaal), tekens: mijlpaal ? ['🔥', '⭐', '🎋', '✨', '🎉'] : ['🎋', '⭐', '✨'] });
+    const erbij = 1 + (v.herhaling ? 3 : 0) + (v.oefen ? 2 : 0);
+    MochiReis.zweef(`+${erbij} 🎋`, $('#m-knop'));
+  }
+
   function tekenScore() {
     const tellers = vragen.map((_, i) => i).filter(telt);
     const goed = tellers.filter((i) => antwoorden[i] && antwoorden[i].goed).length;
@@ -794,7 +840,9 @@
     $('#m-stippen').innerHTML = tellers.map((i) => `<span class="stip ${antwoorden[i].goed ? 'goed' : 'fout'}"></span>`).join('');
     // De regels die bij de fouten horen, één keer elk: om nog even naar te kijken.
     const kaarten = [...new Set(tellers.filter((i) => !antwoorden[i].goed).map((i) => regelkaartVoor(vragen[i])).filter(Boolean))];
-    const beloning = MochiReis.beloningHtml(MochiReis.bamboe() - bamboeBijStart, MochiReis.nieuweBadges());
+    const nieuweBadges = MochiReis.nieuweBadges();
+    const beloning = MochiReis.beloningHtml(MochiReis.bamboe() - bamboeBijStart, nieuweBadges);
+    $('#m-combo').hidden = true;
     $('#m-kaart').innerHTML = `
       <p class="m-score"><b>${goed}</b> van de ${van} goed</p>
       ${beloning}
@@ -805,6 +853,13 @@
         </li>`; }).join('')}
       </ol>
       ${kaarten.length ? `<div class="m-leerpunten"><h3>Dit neem je mee van vandaag</h3>${kaarten.map((k) => kaartHtml(k).replace('<details class="m-regel" open>', '<details class="m-regel">')).join('')}</div>` : ''}`;
+    $('#m-kaart').insertAdjacentHTML('beforeend', MochiReis.weetjeHtml(kies(MOCHI.weetjes)));
+    if (goed === van) {
+      zeg(kies(MOCHI.perfect));
+      MochiReis.feest({ aantal: 40, groot: true, tekens: ['🎉', '⭐', '✨', '🎋', '🎊', '🏆'] });
+    } else if (nieuweBadges.length) {
+      MochiReis.feest({ bij: $('.mr-nieuwe-badge'), aantal: 24, groot: true, tekens: ['🏅', '⭐', '✨'] });
+    }
     naHetOnderdeel();
   }
 

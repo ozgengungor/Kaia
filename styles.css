@@ -1078,3 +1078,49 @@ body.groep-mochi .balk { background: rgba(242,247,242,.92); }
   .mr-kaart { padding: 12px; }
   .mr-kast-paspop .panda-groot { width: 96px; }
 }
+
+/* Feest tijdens het oefenen (mochi-reis.js: feest, zweef) */
+.mr-feest { position: fixed; inset: 0; pointer-events: none; z-index: 999; overflow: hidden; }
+.mr-feest span {
+  position: absolute; transform: translate(-50%, -50%) scale(.3); opacity: 0;
+  animation: mr-vlieg 1.3s cubic-bezier(.15, .7, .35, 1) forwards;
+}
+@keyframes mr-vlieg {
+  0% { transform: translate(-50%, -50%) scale(.3); opacity: 1; }
+  70% { opacity: 1; }
+  100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy) + 40px)) rotate(var(--draai)) scale(1); opacity: 0; }
+}
+.mr-zweef {
+  position: fixed; z-index: 999; pointer-events: none; transform: translate(-50%, -100%);
+  font-weight: 800; font-size: 1.2rem; color: var(--groen-diep); text-shadow: 0 1px 0 #fff;
+  animation: mr-zweef 1.2s ease-out forwards;
+}
+@keyframes mr-zweef { to { transform: translate(-50%, calc(-100% - 60px)); opacity: 0; } }
+.panda.is-hop { animation: mr-hop .7s cubic-bezier(.3, .6, .4, 1); }
+@keyframes mr-hop { 30% { transform: translateY(-22px) rotate(-6deg) scale(1.06); } 55% { transform: translateY(0) rotate(4deg); } 75% { transform: translateY(-8px); } }
+.panda.is-knik { animation: mr-knik .8s ease-in-out; }
+@keyframes mr-knik { 25% { transform: rotate(-5deg); } 50% { transform: rotate(4deg); } 75% { transform: rotate(-2deg); } }
+.mr-combo {
+  margin-left: auto; padding: 3px 10px; border-radius: 999px; font-weight: 800; font-size: .9rem;
+  background: var(--oranje-licht); border: 2px solid var(--oranje); color: #b45f06;
+}
+.mr-combo.is-pop { animation: mr-pop .45s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes mr-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.mr-weetje {
+  display: flex; gap: 12px; align-items: flex-start; margin-top: 16px; padding: 12px 14px; border-radius: 14px;
+  background: var(--groen-licht); border: 1.5px solid #a8dcc1; text-align: left;
+}
+.mr-weetje-panda { font-size: 2rem; line-height: 1; animation: mr-knik 2.4s ease-in-out infinite; }
+.mr-weetje p { margin: 4px 0 0; }
+.mr-mop-knop {
+  margin-top: 8px; font: inherit; font-weight: 700; cursor: pointer; padding: 6px 14px; border-radius: 999px;
+  border: 2px solid var(--groen); background: var(--papier); color: var(--groen-diep);
+}
+.mr-mop-antwoord { font-weight: 700; animation: mr-op .4s ease-out; }
+.mr-datum { font-size: 22px; fill: var(--inkt-zacht); text-anchor: middle; font-weight: 700; }
+.m-eerder { margin-top: 6px; }
+.m-eerder > summary { cursor: pointer; color: var(--inkt-zacht); font-weight: 700; padding: 6px 0; }
+.m-eerder > .m-week { margin-top: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  .panda.is-hop, .panda.is-knik, .mr-combo.is-pop, .mr-weetje-panda, .mr-mop-antwoord { animation: none; }
+}

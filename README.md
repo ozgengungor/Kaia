@@ -426,9 +426,11 @@ het onderdeel Werkwoorden.
 ### Mochi's reis: het spelletje eromheen
 
 Bovenaan het startscherm van Mochi staat een kaart: een slingerpad van het
-Bamboebos naar de **Toetstop**, met een stip voor elke dag van het plan. Elke
-dag die helemaal klaar is, is een stap van Mochi (in welke volgorde maakt niet
-uit, dus een gemiste dag inhalen telt ook). Verder:
+Bamboebos (14 december, `MOCHI.reisVanaf`) naar de **Toetstop** (22 januari),
+met een stip voor elke dag. Elke dag vanaf 14 december die helemaal klaar is,
+is een stap van Mochi (in welke volgorde maakt niet uit, dus een gemiste dag
+inhalen telt ook). De weken van vóór deze week staan dichtgeklapt onder
+"Eerdere weken". Verder:
 
 - **Bamboe** 🎋: 1 per goed antwoord, 5 per onderdeel, 20 per hele dag, +3
   voor een herhaling die nu goed gaat en +2 voor een oefenvraag na een fout.
@@ -443,6 +445,12 @@ uit, dus een gemiste dag inhalen telt ook). Verder:
   kroon, zonnebril…; getekend in `panda.js`). In "Badges en Mochi's kast" doe
   je het Mochi aan; per plek (hoofd, oren, gezicht, nek) één tegelijk. Is de
   kast vol, dan is het een kist bamboe. Wie de top haalt, krijgt de medaille.
+- **Tijdens het oefenen**: bij een goed antwoord springt Mochi en vliegt er
+  bamboe rond (+1 🎋 zweeft omhoog); vanaf drie goed op rij staat er een
+  🔥-teller bij de vraag, met een extra feestje en een zinnetje bij 3, 5, 8 en
+  10 op rij. Na twee fouten achter elkaar zegt Mochi iets geruststellends,
+  halverwege moedigt ze aan, en na elk onderdeel is er een weetje of een mop
+  (tik op "Vertel!"). Alles goed: confetti. De zinnetjes staan in `mochi.js`.
 
 Alles staat in `mochi-reis.js`, per kind in localStorage. Wat er al gedaan
 was voordat het spelletje er was, telt mee: bamboe, stappen en badges worden

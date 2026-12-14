@@ -1,8 +1,10 @@
 /*
  * Mochi's reis — het spelletje rond de toetstraining.
  *
- *   De reis      elke dag die klaar is, is een stap van Mochi op weg naar de
- *                Toetstop (de laatste dag van het plan).
+ *   De reis      vanaf MOCHI.reisVanaf (14 december) is elke dag die klaar
+ *                is een stap van Mochi op weg naar de Toetstop (de laatste
+ *                dag van het plan). Eerdere dagen tellen alleen mee voor
+ *                bamboe en badges.
  *   Bamboe       punten voor je inzet: per goed antwoord, per onderdeel en per
  *                dag. Extra voor een herhaling die nu wél goed gaat en voor
  *                een oefenvraag na een fout. Bamboe gaat er nooit af.
@@ -13,6 +15,8 @@
  *   Verrassing   na elke dag die klaar is een cadeautje: iets wat Mochi kan
  *                dragen (zie Panda.SPULLEN), of een kist bamboe als alles
  *                al in de kast ligt.
+ *   Feest        confetti, zwevende bamboe en een vlammetje bij goede
+ *                antwoorden op rij (feest, zweef).
  *
  * Wat er al gedaan was voordat dit spelletje er was, telt mee: bij de eerste
  * keer worden bamboe, stappen en badges uit de bestaande voortgang berekend.
@@ -30,13 +34,15 @@ const MochiReis = (() => {
   const TOP_CADEAU = 'medaille';
   const WELKOM_CADEAUS = 2;
 
+  // De plekken onderweg, als deel van de reis (0 = begin, 1 = de top).
   const PLEKKEN = [
-    { stap: 0, emoji: '🎋', naam: 'het Bamboebos' },
-    { stap: 20, emoji: '🌉', naam: 'de Hangbrug' },
-    { stap: 40, emoji: '🏞️', naam: 'het Spiegelmeer' },
-    { stap: 60, emoji: '⛺', naam: 'Kamp Kompas' },
-    { stap: 80, emoji: '❄️', naam: 'de Sneeuwpas' }
-  ];
+    { deel: 0, emoji: '🎋', naam: 'het Bamboebos' },
+    { deel: 0.2, emoji: '🌉', naam: 'de Hangbrug' },
+    { deel: 0.4, emoji: '🏞️', naam: 'het Spiegelmeer' },
+    { deel: 0.6, emoji: '⛺', naam: 'Kamp Kompas' },
+    { deel: 0.8, emoji: '❄️', naam: 'de Sneeuwpas' }
+  ].map((p) => ({ ...p, stap: Math.round(p.deel * (MOCHI.dagen - MOCHI.reisVanaf)) }));
+  const reisLengte = () => MOCHI.dagen - MOCHI.reisVanaf;
 
   let haalVoortgang = () => ({ dagen: {} });
   let st = null;
@@ -138,7 +144,7 @@ const MochiReis = (() => {
     st.klaarOp[nr] = datumTekst();
     st.bamboe += BAMBOE.dag;
     let cadeau;
-    const top = stappen() >= MOCHI.dagen && !st.kast.includes(TOP_CADEAU);
+    const top = stappen() >= reisLengte() && !st.kast.includes(TOP_CADEAU);
     const nieuw = top ? TOP_CADEAU : CADEAUS.find((id) => !st.kast.includes(id));
     if (nieuw) {
       st.kast.push(nieuw);
@@ -163,7 +169,7 @@ const MochiReis = (() => {
 
   /* ---------- Stappen en reeks ---------- */
 
-  function stappen() { return Object.keys(st.klaarOp).length; }
+  function stappen() { return Object.keys(st.klaarOp).filter((nr) => Number(nr) >= MOCHI.reisVanaf).length; }
 
   function plekVan(stap) {
     return PLEKKEN.filter((p) => p.stap <= stap).pop();
@@ -205,9 +211,9 @@ const MochiReis = (() => {
     const r = reeks().dagen;
     const t = st.tel;
     const lijst = [
-      { id: 'stap25', emoji: '🥾', naam: 'Flinke wandelaar', wat: '25 dagen klaar', nu: s, doel: 25, zin: 'Vijfentwintig stappen! Mijn pootjes worden er sterk van.' },
-      { id: 'halverwege', emoji: '⛺', naam: 'Halverwege', wat: `${Math.ceil(MOCHI.dagen / 2)} dagen klaar`, nu: s, doel: Math.ceil(MOCHI.dagen / 2), zin: 'We zijn over de helft. Kijk eens hoe ver we al zijn gekomen!' },
-      { id: 'top', emoji: '🏔️', naam: 'Op de Toetstop', wat: `alle ${MOCHI.dagen} dagen klaar`, nu: s, doel: MOCHI.dagen, zin: 'De top! Jij bent er helemaal klaar voor.' },
+      { id: 'reis10', emoji: '🥾', naam: 'Flinke wandelaar', wat: '10 stappen op de reis', nu: s, doel: 10, zin: 'Tien stappen! Mijn pootjes worden er sterk van.' },
+      { id: 'reishalf', emoji: '⛺', naam: 'Halverwege', wat: `${Math.ceil(reisLengte() / 2)} stappen op de reis`, nu: s, doel: Math.ceil(reisLengte() / 2), zin: 'We zijn over de helft. Kijk eens hoe ver we al zijn gekomen!' },
+      { id: 'reistop', emoji: '🏔️', naam: 'Op de Toetstop', wat: `alle ${reisLengte()} stappen tot de top`, nu: s, doel: reisLengte(), zin: 'De top! Jij bent er helemaal klaar voor.' },
       { id: 'reeks5', emoji: '🔥', naam: 'Doorzetter', wat: '5 dagen op rij', nu: r, doel: 5, zin: 'Vijf dagen op rij. Zo word je echt beter!' },
       { id: 'reeks10', emoji: '🌟', naam: 'Vuurvast', wat: '10 dagen op rij', nu: r, doel: 10, zin: 'Tien dagen op rij! Daar kan ik nog wat van leren.' },
       { id: 'reeks20', emoji: '☄️', naam: 'Onstuitbaar', wat: '20 dagen op rij', nu: r, doel: 20, zin: 'Twintig dagen op rij. Niemand houdt jou meer tegen.' },
@@ -237,10 +243,10 @@ const MochiReis = (() => {
   /* ---------- Tekenen: de kaart van de reis ---------- */
 
   // Een slingerpad van vier rijen; punt(s) geeft het punt op afstand s.
-  const RIJEN = 4;
+  const RIJEN = 3;
   const LINKS = 60;
   const RECHTS = 940;
-  const BOCHT = 55;
+  const BOCHT = 60;
   const RECHT = RECHTS - LINKS;
   const HALF = Math.PI * BOCHT;
   const PADLENGTE = RIJEN * RECHT + (RIJEN - 1) * HALF;
@@ -274,7 +280,7 @@ const MochiReis = (() => {
   }
 
   function kaartSvg() {
-    const totaal = MOCHI.dagen;
+    const totaal = reisLengte();
     const gezet = Math.min(stappen(), totaal);
     const plek = (i) => punt((i / totaal) * PADLENGTE);
     const hoogte = 60 * 2 + (RIJEN - 1) * 2 * BOCHT;
@@ -282,7 +288,7 @@ const MochiReis = (() => {
       const i = k + 1;
       const p = plek(i);
       const cls = i <= gezet ? 'is-gezet' : i === gezet + 1 ? 'is-volgende' : '';
-      return `<circle class="mr-stip ${cls}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${i === totaal ? 0 : 9}"/>`;
+      return `<circle class="mr-stip ${cls}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${i === totaal ? 0 : 12}"/>`;
     }).join('');
     const borden = PLEKKEN.map((pl) => {
       const p = plek(pl.stap);
@@ -297,6 +303,8 @@ const MochiReis = (() => {
       <path class="mr-pad-gezet" d="${padD()}" pathLength="${totaal}" stroke-dasharray="${gezet} ${totaal}"/>
       ${stippen}
       ${borden}
+      <text class="mr-datum" x="${plek(0).x.toFixed(1)}" y="${(plek(0).y + 36).toFixed(1)}">14 dec</text>
+      <text class="mr-datum" x="${top.x.toFixed(1)}" y="${(top.y + 52).toFixed(1)}">22 jan</text>
       <text class="mr-top" x="${top.x.toFixed(1)}" y="${(top.y + 14).toFixed(1)}">🏔️</text>
       <text class="mr-vlag" x="${(top.x + 26).toFixed(1)}" y="${(top.y - 18).toFixed(1)}">🚩</text>
       ${mochi}
@@ -313,8 +321,8 @@ const MochiReis = (() => {
   }
 
   function kaartHtml() {
-    const gezet = Math.min(stappen(), MOCHI.dagen);
-    const over = MOCHI.dagen - gezet;
+    const gezet = Math.min(stappen(), reisLengte());
+    const over = reisLengte() - gezet;
     const plek = plekVan(gezet);
     const r = reeks();
     const reeksZin = r.vandaagGedaan
@@ -328,7 +336,7 @@ const MochiReis = (() => {
       ${kaartSvg()}
       <p class="mr-kaart-onder">${over > 0
         ? `${escapeHtml(MOCHI.coach)} is bij <b>${escapeHtml(plek.naam)}</b> ${plek.emoji}. Nog <b>${over}</b> ${over === 1 ? 'stap' : 'stappen'} tot de top. ${reeksZin}`
-        : `🏔️ ${escapeHtml(MOCHI.coach)} staat op de Toetstop! Alle ${MOCHI.dagen} dagen zijn klaar.`}</p>
+        : `🏔️ ${escapeHtml(MOCHI.coach)} staat op de Toetstop! Alle ${reisLengte()} stappen zijn gezet.`}</p>
       <button type="button" class="mr-naar-kast" id="mr-naar-kast">🏅 Badges en ${escapeHtml(MOCHI.coach)}'s kast →</button>
     </section>`;
   }
@@ -399,14 +407,15 @@ const MochiReis = (() => {
 
   function tekenVerrassing(houder, cadeau, klaar) {
     const spul = cadeau.soort === 'spul' ? Panda.SPULLEN[cadeau.id] : null;
-    const over = MOCHI.dagen - Math.min(stappen(), MOCHI.dagen);
+    const over = reisLengte() - Math.min(stappen(), reisLengte());
     const r = reeks();
     houder.innerHTML = `
       <p class="mr-verrassing-kop">Dag ${cadeau.dag + 1} is klaar! 🎉</p>
-      <p class="mr-uitleg">${escapeHtml(MOCHI.coach)} zet een stap op de reis${over ? `: nog ${over} tot de top` : ' en staat op de top'}. ${r.dagen > 1 ? `🔥 ${r.dagen} dagen op rij!` : ''}</p>
+      <p class="mr-uitleg">${cadeau.dag < MOCHI.reisVanaf ? 'Een ingehaalde dag!' : `${escapeHtml(MOCHI.coach)} zet een stap op de reis${over ? `: nog ${over} tot de top` : ' en staat op de top'}.`} ${r.dagen > 1 ? `🔥 ${r.dagen} dagen op rij!` : ''}</p>
       <button type="button" class="mr-cadeau" id="mr-cadeau" aria-label="Maak het cadeautje open">🎁<span>Tik om het open te maken</span></button>
       <div class="mr-onthulling" id="mr-onthulling" hidden></div>`;
     houder.querySelector('#mr-cadeau').addEventListener('click', (e) => {
+      feest({ bij: e.currentTarget, aantal: 36, groot: true, tekens: ['🎉', '✨', '⭐', '🎋', '🎊', '💛'] });
       e.currentTarget.hidden = true;
       const uit = houder.querySelector('#mr-onthulling');
       uit.hidden = false;
@@ -434,7 +443,63 @@ const MochiReis = (() => {
     });
   }
 
+  /* ---------- Feest: confetti en zwevende bamboe ---------- */
+
+  const rustig = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // Een wolkje tekens dat vanuit een element alle kanten op vliegt.
+  function feest({ bij, aantal = 10, groot = false, tekens = ['🎋', '⭐', '✨'] } = {}) {
+    if (rustig()) return;
+    const r = bij ? bij.getBoundingClientRect() : { left: innerWidth / 2, top: innerHeight / 3, width: 0, height: 0 };
+    const laag = document.createElement('div');
+    laag.className = 'mr-feest';
+    laag.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < aantal; i++) {
+      const s = document.createElement('span');
+      s.textContent = tekens[Math.floor(Math.random() * tekens.length)];
+      const hoek = Math.random() * Math.PI * 2;
+      const ver = (groot ? 140 : 60) + Math.random() * (groot ? 220 : 90);
+      s.style.left = `${r.left + r.width / 2}px`;
+      s.style.top = `${r.top + r.height / 2}px`;
+      s.style.setProperty('--dx', `${Math.cos(hoek) * ver}px`);
+      s.style.setProperty('--dy', `${Math.sin(hoek) * ver - (groot ? 60 : 30)}px`);
+      s.style.setProperty('--draai', `${Math.round(Math.random() * 540 - 270)}deg`);
+      s.style.fontSize = `${(groot ? 22 : 16) + Math.random() * 14}px`;
+      s.style.animationDelay = `${Math.random() * 120}ms`;
+      laag.appendChild(s);
+    }
+    document.body.appendChild(laag);
+    setTimeout(() => laag.remove(), 1800);
+  }
+
+  // Een tekstje ("+1 🎋") dat even omhoog zweeft boven een element.
+  function zweef(tekst, bij) {
+    if (rustig() || !bij) return;
+    const r = bij.getBoundingClientRect();
+    const s = document.createElement('span');
+    s.className = 'mr-zweef';
+    s.setAttribute('aria-hidden', 'true');
+    s.textContent = tekst;
+    s.style.left = `${r.left + r.width / 2}px`;
+    s.style.top = `${r.top}px`;
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 1300);
+  }
+
+  // Een weetje of een mop van Mochi, voor onder de score.
+  function weetjeHtml(w) {
+    const mop = typeof w === 'object';
+    return `<div class="mr-weetje">
+      <span class="mr-weetje-panda">🐼</span>
+      <div><b>${mop ? 'Mop van Mochi' : 'Weetje van Mochi'}</b>
+        <p>${escapeHtml(mop ? w.vraag : w)}</p>
+        ${mop ? `<button type="button" class="mr-mop-knop" onclick="this.hidden=true;this.nextElementSibling.hidden=false">Vertel! 🤭</button><p class="mr-mop-antwoord" hidden>${escapeHtml(w.antwoord)} 😂</p>` : ''}
+      </div>
+    </div>`;
+  }
+
   return {
+    feest, zweef, weetjeHtml,
     init, wis, antwoord, onderdeelKlaar, dagIsKlaar, nieuweBadges,
     bamboe: () => st.bamboe,
     aan: () => (st ? st.aan.slice() : []),

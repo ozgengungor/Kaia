@@ -34,6 +34,7 @@ const MOCHI = {
   coach: 'Mochi',
   begin: '2026-10-20',   // dag 1; het plan loopt 95 dagen, tot en met 22 januari 2027
   dagen: 95,              // dag 1–14 voor de Boom-toetsen, dag 15–95 op weg naar de IEP-toets (t/m 22 januari 2027)
+  reisVanaf: 55,         // Mochi's reis (mochi-reis.js) begint op maandag 14 december
   // Vanaf dag 49 (7 december) een tandje moeilijker, met elke dag ook een paar
   // basisvragen uit de eerste twee weken. Wat er per onderdeel dan anders is,
   // staat bij dat onderdeel onder `pittig` (zie mochi-pittig.js).
@@ -128,6 +129,48 @@ const MOCHI = {
     'Bijna! Lees de regel hieronder, dan snap je hem.',
     'Geeft niks. Juist van fouten leer je het meest.',
     'Goed geprobeerd. Kijk wat er anders moest, en doe er nog één.'
+  ],
+  // Goede antwoorden op rij binnen één onderdeel.
+  opRij: {
+    3: ['Drie op rij! 🔥', 'Drie goed achter elkaar. Lekker bezig!'],
+    5: ['Vijf op rij! Je bent on fire! 🔥🔥', 'Vijf achter elkaar goed. Ik word er helemaal blij van!'],
+    8: ['Acht op rij! Niemand houdt je tegen! 🚀', 'Acht goed achter elkaar. Ik moet even gaan zitten, zo knap!'],
+    10: ['Tien op rij! Jij bent een kampioen! 🏆', 'Tien op rij! Ik ga een dansje doen. 🐼💃']
+  },
+  // Eerst fout, de volgende vraag weer goed.
+  terugGoed: ['Zie je wel, je kunt het!', 'En hup, weer goed!', 'Zo! Die fout heb je meteen goedgemaakt.'],
+  // Twee fouten achter elkaar.
+  tweeFout: [
+    'Even diep ademhalen. Lees de volgende vraag rustig twee keer.',
+    'Lastig stukje, hè? Geeft niks. Neem de tijd, we hebben geen haast.',
+    'Weet je wat helpt? Eerst de vraag goed lezen, dan pas de antwoorden.'
+  ],
+  halverwege: ['Je bent al halverwege! 💪', 'De helft zit erop. Ga zo door!', 'Halverwege! Nog even volhouden.'],
+  perfect: ['ALLES GOED! Ik ben zo trots op je! 🎉', 'Foutloos! Daar krijg ik een bamboedansje van. 🐼🎉', 'Alles goed! Dat is precies hoe het op de toets moet.'],
+  // Na elk onderdeel: een weetje of een mop (vraag + antwoord: het kind tikt
+  // om het antwoord te zien).
+  weetjes: [
+    'Een reuzenpanda eet elke dag zo\'n 12 tot 38 kilo bamboe. Soms is dat net zo zwaar als een kind van 8!',
+    'Panda\'s zijn wel 10 tot 16 uur per dag aan het eten. Ik snap dat wel.',
+    'Een pasgeboren panda weegt maar 100 tot 200 gram: ongeveer zo zwaar als een appel.',
+    'Panda\'s hebben een soort extra duim: een verlengd botje in hun pols, waarmee ze bamboe vasthouden.',
+    'Bamboe is eigenlijk een gras. Sommige soorten groeien bijna een meter per dag!',
+    'Panda\'s houden geen winterslaap. Ze lopen gewoon door de sneeuw, op zoek naar bamboe.',
+    'Panda\'s zijn echte beren, en ze kunnen goed klimmen en zwemmen.',
+    'In het wild leven panda\'s alleen in de bergen van China.',
+    'Een panda poept wel 40 keer per dag. Dat komt door al die bamboe. 💩',
+    'Je hersenen onthouden iets beter als je er een nachtje over slaapt. Daarom werkt elke dag een stukje oefenen zo goed.',
+    'Een fout maken en dan de uitleg lezen: daar leren je hersenen het meest van. Echt waar!',
+    { vraag: 'Wat zegt een nul tegen een acht?', antwoord: 'Mooie riem!' },
+    { vraag: 'Waarom nemen panda\'s nooit kleurenfoto\'s?', antwoord: 'Ze zien er in zwart-wit al perfect uit.' },
+    { vraag: 'Wat is groen en gaat op en neer?', antwoord: 'Een erwt in een lift.' },
+    { vraag: 'Waarom gaat een werkwoord nooit alleen naar een feestje?', antwoord: 'Het neemt altijd zijn onderwerp mee.' },
+    { vraag: 'Wat doet een komma op vakantie?', antwoord: 'Even pauze nemen.' },
+    { vraag: 'Waarom was het rekenboek zo verdrietig?', antwoord: 'Het zat vol met problemen.' },
+    { vraag: 'Wat zegt de ene muur tegen de andere muur?', antwoord: 'Zie je op de hoek!' },
+    { vraag: 'Wat is het lievelingsvak van een panda?', antwoord: 'Rekenen. Dan mag hij bamboe tellen.' },
+    { vraag: 'Waarom zit een uitroepteken nooit stil?', antwoord: 'Het is altijd zo opgewonden!' },
+    { vraag: 'Wat is zwart-wit en heel lawaaierig?', antwoord: 'Een panda met een trommel.' }
   ],
   klaar: {
     hoog: 'Wauw, bijna alles goed! Dit gaat echt de goede kant op.',
