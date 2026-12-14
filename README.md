@@ -471,7 +471,9 @@ na afloop staat wat er misging onder "Onthoud deze even".
   Zinnen uit de werkwoorden van Mochi, wat fout ging eerst.
 - 🔦 **Spellingspelonk** (woorden spellen): woorden lichten op in een grot.
   Tik de fout gespelde kapot, laat de goede staan (die worden edelstenen). Een
-  goed woord kapottikken kost een hartje.
+  goed woord kapottikken kost een hartje. Rustig tempo: 20 woorden, de eerste
+  zes één voor één, daarna hoogstens twee tegelijk; elk woord licht 8 tot 6
+  seconden op, en na een fout komt er even geen nieuw woord.
 - 💬 **Mochi's Stripverhaal** (begrijpend lezen): vier plaatjes in de goede
   volgorde leggen, dan twee signaalwoorden kiezen (maar, daarom, omdat …).
   Drie verhaaltjes per ronde, uit `spel-strips.js` (30 stuks).
@@ -479,7 +481,11 @@ na afloop staat wat er misging onder "Onthoud deze even".
   voordat je eigen steen zinkt. Van tafels tot procenten, breuken van een
   getal en kommagetallen.
 - 🛷 **Getallenlijn-glijbaan** (getallen, breuken, procenten): stop Mochi op
-  de getallenlijn bij 3,75, ¾, 60% of 2750. Hoe dichterbij, hoe meer punten.
+  de getallenlijn bij 3,75, ¾, 60% of 2750. Eerst ruim 2 seconden om de lijn
+  te bekijken, dan glijdt Mochi rustig (6,5 tot 5 seconden per keer over de
+  lijn). Na het stoppen kun je nog bijschuiven met ◀ ▶ en bevestig je met
+  "✓ Hier!": het gaat om schatten, niet om snel tikken. Hoe dichterbij, hoe
+  meer punten.
 
 De speeltuin staat in `speeltuin.js` (open/dicht, beurten, het spelscherm en
 de uitslag), elk spel in een eigen `spel-*.js`. De stand (beurten van vandaag,

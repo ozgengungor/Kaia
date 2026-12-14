@@ -2,10 +2,12 @@
  * Getallenlijn-glijbaan — getallen, kommagetallen, breuken en procenten op
  * een getallenlijn (Mochi's Speeltuin).
  *
- * Mochi glijdt op een slee heen en weer over een getallenlijn. Bovenaan staat
- * waar hij moet stoppen (3,75 · ¾ · 60% · 2750). Tik op het scherm (of druk op
- * de spatiebalk) om Mochi te laten stoppen. Hoe dichterbij, hoe meer punten.
- * Daarna zie je met een vlaggetje waar het getal echt ligt.
+ * Bovenaan staat waar Mochi moet stoppen (3,75 · ¾ · 60% · 2750). Eerst is er
+ * even tijd om de lijn te bekijken; dan glijdt Mochi rustig heen en weer. Tik
+ * op het scherm (of de spatiebalk) om te stoppen, schuif zo nodig bij met
+ * ◀ ▶ (of de pijltjes) en bevestig met "✓ Hier!". Het gaat dus om schatten,
+ * niet om snel reageren. Hoe dichterbij, hoe meer punten; daarna wijst een
+ * markering aan waar het getal echt ligt.
  *
  * Tien opdrachten per ronde. In het begin staan er streepjes op de lijn om te
  * helpen, later alleen het begin, het eind en soms het midden.
@@ -15,6 +17,10 @@
   if (typeof MochiSpeeltuin === 'undefined') return;
 
   const OPDRACHTEN = 10;
+  const LEESTIJD = 2200;   // ms om de opdracht te lezen voordat Mochi gaat glijden
+  const TRAAG = 6.5;       // seconden om de hele lijn over te glijden
+  const SNEL = 4.8;        // de snelste keer (bij de laatste opdrachten)
+  const DUW = 0.005;       // één tik op ◀ of ▶ schuift een half procent van de lijn
   const BREUKEN = [
     ['¼', 1 / 4], ['½', 1 / 2], ['¾', 3 / 4], ['⅕', 1 / 5], ['⅖', 2 / 5], ['⅗', 3 / 5], ['⅘', 4 / 5],
     ['⅓', 1 / 3], ['⅔', 2 / 3], ['⅛', 1 / 8], ['⅜', 3 / 8], ['⅝', 5 / 8], ['⅞', 7 / 8]
@@ -60,7 +66,14 @@
         <div class="gl-lijn"><div class="gl-streepjes"></div></div>
         <div class="gl-vlag" hidden><span class="gl-vlag-teken">▲</span><b></b></div>
         <div class="gl-mochi"><div class="panda"></div><span class="gl-slee">🛷</span></div>
-        <button type="button" class="grote-knop gl-stop">✋ Stop!</button>
+        <div class="gl-onder">
+          <button type="button" class="grote-knop gl-stop">✋ Stop!</button>
+          <div class="gl-stuur" hidden>
+            <button type="button" class="gl-duw" data-duw="-1" aria-label="Een stukje naar links">◀</button>
+            <button type="button" class="grote-knop gl-hier">✓ Hier!</button>
+            <button type="button" class="gl-duw" data-duw="1" aria-label="Een stukje naar rechts">▶</button>
+          </div>
+        </div>
       </div>`;
     const heuvel = veld.querySelector('.gl-heuvel');
     const lijn = veld.querySelector('.gl-lijn');
@@ -71,6 +84,8 @@
     const mochi = veld.querySelector('.gl-mochi');
     const mochiPanda = mochi.querySelector('.panda');
     const stopKnop = veld.querySelector('.gl-stop');
+    const stuur = veld.querySelector('.gl-stuur');
+    const hierKnop = veld.querySelector('.gl-hier');
     const stemming = (s) => { mochiPanda.innerHTML = ctx.pandaSvg(s); };
     stemming('blij');
 
@@ -78,10 +93,11 @@
     let o = null;
     let pos = 0;          // 0 … 1 over de lijn
     let richting = 1;
-    let glijdt = false;
-    let duur = 3.4;
+    let fase = 'wacht';   // 'lezen' | 'glijdt' | 'bijstellen' | 'wacht'
+    let duur = TRAAG;
     let punten = 0;
     let goed = 0;
+    let duwTimer = null;
     const fouten = [];
 
     // Waar op het scherm een deel (0 … 1) van de lijn ligt, in px binnen de heuvel.
@@ -90,6 +106,14 @@
       return l + deel * lijn.offsetWidth;
     }
     function zetMochi() { mochi.style.left = `${xVan(pos)}px`; }
+
+    function zetFase(f) {
+      fase = f;
+      stopKnop.hidden = f === 'bijstellen';
+      stopKnop.disabled = f !== 'glijdt';
+      stuur.hidden = f !== 'bijstellen';
+      heuvel.classList.toggle('is-glijdt', f === 'glijdt');
+    }
 
     function tekenLijn() {
       const merk = [];
@@ -107,28 +131,49 @@
       streepjes.innerHTML = merk.join('');
     }
 
+    // Eerst rustig de opdracht lezen en de lijn bekijken; dan pas glijden.
     function volgende() {
       if (nr >= OPDRACHTEN) { klaar(); return; }
       o = maakOpdracht(ctx, nr);
       nr += 1;
-      duur = Math.max(2.3, 3.6 - nr * 0.13);
+      duur = Math.max(SNEL, TRAAG - nr * 0.15);
       opdrachtEl.innerHTML = `Stop Mochi bij <b>${escapeHtml(o.tekst)}</b>`;
-      uitslagEl.textContent = '';
-      uitslagEl.className = 'gl-uitslag';
+      uitslagEl.textContent = 'Kijk goed naar de lijn: waar ligt het ongeveer?';
+      uitslagEl.className = 'gl-uitslag is-tip';
       vlag.hidden = true;
       tekenLijn();
       pos = 0;
       richting = 1;
       zetMochi();
-      stemming('blij');
-      stopKnop.disabled = false;
-      glijdt = true;
+      stemming('denk');
+      zetFase('lezen');
+      ctx.straks(() => {
+        uitslagEl.textContent = '';
+        stemming('blij');
+        zetFase('glijdt');
+      }, LEESTIJD);
     }
 
+    // Stoppen: Mochi remt, en daarna mag je nog bijschuiven.
     function stop() {
-      if (!glijdt) return;
-      glijdt = false;
-      stopKnop.disabled = true;
+      if (fase !== 'glijdt') return;
+      zetFase('bijstellen');
+      mochi.classList.remove('is-rem'); void mochi.offsetWidth; mochi.classList.add('is-rem');
+      uitslagEl.textContent = 'Nog een stukje schuiven? Tik dan op ✓ Hier!';
+      uitslagEl.className = 'gl-uitslag is-tip';
+    }
+
+    function duw(r) {
+      if (fase !== 'bijstellen') return;
+      pos = Math.min(1, Math.max(0, pos + r * DUW));
+      mochi.classList.toggle('is-terug', r < 0);
+      zetMochi();
+    }
+
+    function bevestig() {
+      if (fase !== 'bijstellen') return;
+      zetFase('wacht');
+      clearInterval(duwTimer);
       const doelDeel = (o.doel - o.van) / (o.tot - o.van);
       const af = Math.abs(pos - doelDeel);
       const [erbij, tekst, klasse] = af <= 0.015 ? [30, 'Precies! 🎯', 'is-top']
@@ -153,11 +198,11 @@
       stemming(erbij >= 20 ? 'juich' : erbij ? 'blij' : 'denk');
       if (erbij >= 20) ctx.feest({ bij: mochi, aantal: erbij === 30 ? 20 : 10, tekens: ['⭐', '❄️', '✨', '🎯'] });
       if (erbij) ctx.zweef(`+${erbij}`, mochi);
-      ctx.straks(volgende, erbij ? 1700 : 2400);
+      ctx.straks(volgende, erbij ? 2200 : 3200);
     }
 
     function klaar() {
-      glijdt = false;
+      zetFase('wacht');
       ctx.klaar({
         score: punten, goed, totaal: OPDRACHTEN,
         kop: goed === OPDRACHTEN ? 'Alles raak! 🏆' : punten >= 200 ? 'Wat een glijder!' : null,
@@ -165,11 +210,31 @@
       });
     }
 
-    ctx.luister(heuvel, 'pointerdown', (e) => { if (glijdt) { e.preventDefault(); stop(); } });
-    ctx.luister(document, 'keydown', (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); stop(); } });
+    // Tikken (ergens op het veld) stopt Mochi. Bijschuiven met ◀ ▶ (ingedrukt
+    // houden schuift door), bevestigen met ✓ Hier!
+    ctx.luister(heuvel, 'pointerdown', (e) => {
+      if (fase === 'glijdt') { e.preventDefault(); stop(); }
+    });
+    veld.querySelectorAll('.gl-duw').forEach((k) => {
+      const r = Number(k.dataset.duw);
+      const los = () => clearInterval(duwTimer);
+      k.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        duw(r);
+        clearInterval(duwTimer);
+        duwTimer = setInterval(() => duw(r), 110);
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => k.addEventListener(t, los));
+    });
+    hierKnop.addEventListener('click', bevestig);
+    ctx.luister(document, 'keydown', (e) => {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); duw(-1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); duw(1); }
+      else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (fase === 'glijdt') stop(); else bevestig(); }
+    });
 
     ctx.elkeFrame((dt) => {
-      if (!glijdt) return;
+      if (fase !== 'glijdt') return;
       pos += richting * (dt / duur);
       if (pos >= 1) { pos = 1; richting = -1; }
       if (pos <= 0) { pos = 0; richting = 1; }
@@ -177,13 +242,15 @@
       zetMochi();
     });
 
-    opdrachtEl.textContent = 'Tik als Mochi op de goede plek is!';
-    ctx.straks(volgende, 1500);
+    zetFase('wacht');
+    opdrachtEl.textContent = 'Stop Mochi op de goede plek. Daarna mag je nog bijschuiven!';
+    ctx.straks(volgende, 2200);
+    return () => clearInterval(duwTimer);
   }
 
   MochiSpeeltuin.registreer({
     id: 'glijbaan', titel: 'Getallenlijn-glijbaan', emoji: '🛷', vak: 'Getallen, breuken en procenten',
-    uitleg: 'Mochi glijdt over de getallenlijn. Tik op het goede moment: stop precies bij het getal!',
+    uitleg: 'Stop Mochi op de getallenlijn bij het goede getal. Daarna mag je nog bijschuiven.',
     start
   });
 })();

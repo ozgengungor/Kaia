@@ -15,9 +15,14 @@
   'use strict';
   if (typeof MochiSpeeltuin === 'undefined') return;
 
-  const WOORDEN = 26;
+  const WOORDEN = 20;
   const LEVENS = 3;
-  const MAX_TEGELIJK = 3;
+  // Tempo: genoeg tijd om elk woord echt te lezen en bewust te kiezen.
+  const MAX_TEGELIJK = 2;      // en de eerste woorden één voor één
+  const EEN_VOOR_EEN = 6;
+  const LANG = 8000;           // ms dat een woord oplicht, aan het begin …
+  const KORT = 6000;           // … en aan het eind van de ronde
+  const PAUZE_NA_FOUT = 1800;  // even geen nieuwe woorden na een fout
   const PLEKKEN = [];     // 3 kolommen × 3 rijen boven Mochi
   for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) PLEKKEN.push({ x: 4 + k * 32, y: 4 + r * 22 });
   const factor = (r) => (r >= 6 ? 3 : r >= 3 ? 2 : 1);
@@ -35,7 +40,7 @@
         <div class="sl-stenen"></div>
         <div class="sl-teller">💎 <b>0</b></div>
         <div class="sl-mochi"><div class="panda"></div><span class="sl-lamp">🏮</span></div>
-        <p class="sl-uitleg">Tik op de <b>foute</b> woorden!</p>
+        <p class="sl-uitleg">Tik op de <b>foute</b> woorden!<small>Goede woorden laat je staan. Neem rustig de tijd om te lezen.</small></p>
       </div>`;
     const stenen = veld.querySelector('.sl-stenen');
     const lint = veld.querySelector('.sl-lint');
@@ -60,21 +65,24 @@
     let lintTijd = null;
 
     const tempo = () => Math.min(1, nr / WOORDEN);
-    const levensduur = () => 4600 - 1900 * tempo();
-    const tussen = () => 1900 - 800 * tempo();
+    const levensduur = () => LANG - (LANG - KORT) * tempo();
+    const tussen = () => 3400 - 1000 * tempo();
+    let pauzeTot = 0;
+    const pauze = () => { pauzeTot = Date.now() + PAUZE_NA_FOUT; };
 
-    function toonLint(html, soort) {
+    function toonLint(html, soort, ms = 2200) {
       lint.innerHTML = html;
       lint.className = `sl-lint ${soort}`;
       lint.hidden = false;
       clearTimeout(lintTijd);
-      lintTijd = setTimeout(() => { lint.hidden = true; }, 2200);
+      lintTijd = setTimeout(() => { lint.hidden = true; }, ms);
     }
 
     function steen() {
       if (gestopt) return;
       if (nr >= items.length) { if (!bezig) klaar(); return; }
-      if (bezig >= MAX_TEGELIJK || !vrij.size) { ctx.straks(steen, 300); return; }
+      const max = nr < EEN_VOOR_EEN ? 1 : MAX_TEGELIJK;
+      if (bezig >= max || !vrij.size || Date.now() < pauzeTot) { ctx.straks(steen, 300); return; }
       const item = items[nr];
       nr += 1;
       const isFout = Math.random() < 0.5;
@@ -123,7 +131,8 @@
           opRij = 0;
           ctx.levens(levens);
           el.classList.add('is-oeps');
-          toonLint(`<b>${ctx.escapeHtml(woord)}</b> was goed! Laat goede woorden staan.`, 'is-fout');
+          toonLint(`<b>${ctx.escapeHtml(woord)}</b> was goed! Laat goede woorden staan.`, 'is-fout', 3200);
+          pauze();
           fouten.push({ vraag: 'Dit was goed gespeld', goed: woord });
           stemming('troost');
           opruimen(900);
@@ -137,7 +146,8 @@
         if (isFout) {
           opRij = 0;
           el.classList.add('is-ontsnapt');
-          toonLint(`Ontsnapt: <s>${ctx.escapeHtml(woord)}</s> → <b>${ctx.escapeHtml(item.goed)}</b>`, 'is-fout');
+          toonLint(`Ontsnapt: <s>${ctx.escapeHtml(woord)}</s> → <b>${ctx.escapeHtml(item.goed)}</b>`, 'is-fout', 3200);
+          pauze();
           fouten.push({ vraag: woord, goed: item.goed });
           stemming('denk');
         } else {
@@ -167,7 +177,7 @@
     }
 
     if (!items.length) { uitleg.textContent = 'Er zijn nog geen woorden.'; ctx.straks(klaar, 1500); return; }
-    ctx.straks(() => { uitleg.hidden = true; steen(); }, 1600);
+    ctx.straks(() => { uitleg.hidden = true; steen(); }, 3000);
     return () => clearTimeout(lintTijd);
   }
 

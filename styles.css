@@ -1236,7 +1236,7 @@ body.groep-mochi .balk { background: rgba(242,247,242,.92); }
   box-shadow: 0 0 22px 6px rgba(255, 214, 102, .55); animation: sl-licht .35s ease-out, sl-dooft var(--duur) linear forwards;
 }
 @keyframes sl-licht { from { transform: scale(.3); opacity: 0; } }
-@keyframes sl-dooft { 0%, 65% { opacity: 1; } 100% { opacity: .35; box-shadow: 0 0 4px rgba(255,214,102,.1); } }
+@keyframes sl-dooft { 0%, 75% { opacity: 1; } 100% { opacity: .45; box-shadow: 0 0 4px rgba(255,214,102,.1); } }
 .sl-steen.is-kapot { animation: sl-kapot .5s ease-out forwards; background: #ffd1d1; border-color: var(--rood); }
 .sl-steen.is-oeps { animation: bb-schud .4s; background: var(--groen-licht); border-color: var(--groen); opacity: 1; }
 .sl-steen.is-edel { animation: sl-edel .6s ease-in forwards; background: transparent; border-color: transparent; box-shadow: none; font-size: 2rem; }
@@ -1254,6 +1254,7 @@ body.groep-mochi .balk { background: rgba(242,247,242,.92); }
 .sl-lamp { position: absolute; right: -26px; top: 34%; font-size: 2rem; filter: drop-shadow(0 0 14px #ffd36b); animation: sl-zwaai 2s ease-in-out infinite; transform-origin: 50% 0; }
 @keyframes sl-zwaai { 50% { transform: rotate(12deg); } }
 .sl-uitleg { position: absolute; top: 40%; left: 0; right: 0; text-align: center; color: #fff; font-size: 1.4rem; margin: 0; }
+.sl-uitleg small { display: block; font-size: 1rem; opacity: .85; margin-top: 6px; padding: 0 16px; }
 
 /* --- Sommensprong --- */
 .sp-veld-sommensprong { background: #bfe6f5; }
@@ -1322,8 +1323,19 @@ body.groep-mochi .balk { background: rgba(242,247,242,.92); }
 .gl-vlag-teken { color: var(--rood); font-size: 1.2rem; line-height: 1; }
 .gl-vlag b { background: #fff; border: 2px solid var(--rood); border-radius: 8px; padding: 0 8px; font-size: 1.1rem; }
 @keyframes gl-plant { from { transform: translate(-50%, 20px); opacity: 0; } }
-.gl-stop { position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); min-width: 200px; font-size: 1.3rem; }
-.gl-stop:hover:not(:disabled), .gl-stop:active:not(:disabled) { transform: translateX(-50%); }
+.gl-onder { position: absolute; bottom: 18px; left: 0; right: 0; display: flex; justify-content: center; padding: 0 12px; }
+.gl-stop { min-width: 200px; font-size: 1.3rem; }
+.gl-stuur { display: flex; align-items: center; gap: 12px; }
+.gl-hier { min-width: 150px; font-size: 1.2rem; }
+.gl-duw { width: 60px; height: 60px; border-radius: 50%; border: 3px solid #2563eb; background: #fff; color: #2563eb; font-size: 1.4rem; cursor: pointer; touch-action: none; }
+.gl-duw:active { background: #dbeafe; }
+.gl-uitslag.is-tip { color: var(--inkt-zacht); font-weight: 600; }
+.sp-veld-glijbaan { cursor: default; }
+.gl-heuvel.is-glijdt { cursor: pointer; }
+.gl-mochi { transition: left .12s ease-out; }
+.gl-heuvel.is-glijdt .gl-mochi { transition: none; }
+.gl-mochi.is-rem .gl-slee { animation: gl-rem .4s ease-out; }
+@keyframes gl-rem { 30% { transform: translateX(-50%) rotate(-12deg); } 60% { transform: translateX(-50%) rotate(6deg); } }
 
 /* --- Stripverhaal --- */
 .sp-veld-strip { height: auto; min-height: 460px; padding: 12px 14px 16px; overflow: visible; background: #fffaf0; }
