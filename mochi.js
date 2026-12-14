@@ -1,6 +1,6 @@
 /*
  * Mochi — toetstraining voor groep 8: eerst twee weken voor de Boom-toetsen,
- * daarna door tot de IEP-doorstroomtoets (t/m 15 januari 2027).
+ * daarna door tot de IEP-doorstroomtoets (t/m 22 januari 2027).
  *
  * Dit bestand is het plan: welke dagen, welke onderdelen per dag, hoe lang
  * en wat Mochi zegt. De oefenstof zelf staat in:
@@ -32,8 +32,8 @@
 
 const MOCHI = {
   coach: 'Mochi',
-  begin: '2026-10-20',   // dag 1; het plan loopt 88 dagen, tot en met 15 januari 2027
-  dagen: 88,              // dag 1–14 voor de Boom-toetsen, dag 15–88 op weg naar de IEP-toets
+  begin: '2026-10-20',   // dag 1; het plan loopt 95 dagen, tot en met 22 januari 2027
+  dagen: 95,              // dag 1–14 voor de Boom-toetsen, dag 15–95 op weg naar de IEP-toets (t/m 22 januari 2027)
   // Vanaf dag 49 (7 december) een tandje moeilijker, met elke dag ook een paar
   // basisvragen uit de eerste twee weken. Wat er per onderdeel dan anders is,
   // staat bij dat onderdeel onder `pittig` (zie mochi-pittig.js).

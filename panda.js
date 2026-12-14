@@ -6,7 +6,7 @@
  * Het bewegen (deinen, knipperen, zwaaien) zit in styles.css, op de klassen
  * panda-svg, panda-ogen en panda-poot.
  *
- * Gebruik:  Panda.render(element, 'blij')
+ * Gebruik:  Panda.render(element, 'blij', 'Mochi', ['sjaal', 'muts'])
  * Stemmingen: 'blij' | 'denk' | 'juich' | 'troost' | 'zwaai'
  */
 
@@ -85,7 +85,88 @@ const Panda = (() => {
     }
   };
 
-  function svg(stemming, naam) {
+  // Spulletjes die Mochi kan dragen (de verrassingen van mochi-reis.js).
+  // Per plek één tegelijk; ze worden in deze volgorde over de panda getekend.
+  const PLEKKEN = ['nek', 'gezicht', 'oren', 'hoofd'];
+  const SPULLEN = {
+    sjaal: { plek: 'nek', naam: 'een warme sjaal', emoji: '🧣', svg: `
+      <path d="M54 128 Q100 150 146 128 L148 142 Q100 164 52 142 Z" fill="#d9534f"/>
+      <path d="M70 136 l4 10 M90 141 l2 11 M110 141 l-2 11 M130 136 l-4 10" stroke="#fff" stroke-width="3" opacity=".7"/>
+      <rect x="116" y="140" width="16" height="36" rx="5" fill="#d9534f" transform="rotate(-10 124 140)"/>
+      <path d="M116 170 l18 -3" stroke="#fff" stroke-width="3" opacity=".7"/>` },
+    vlinderdas: { plek: 'nek', naam: 'een vlinderdas', emoji: '🎀', svg: `
+      <path d="M100 140 L78 128 L78 152 Z M100 140 L122 128 L122 152 Z" fill="#3b6fd8"/>
+      <circle cx="100" cy="140" r="6" fill="#2a56b3"/>` },
+    medaille: { plek: 'nek', naam: 'een gouden medaille', emoji: '🥇', svg: `
+      <path d="M86 130 L100 158 L114 130" stroke="#3b6fd8" stroke-width="7" fill="none"/>
+      <circle cx="100" cy="164" r="12" fill="#f6c445" stroke="#d9a21b" stroke-width="3"/>
+      <path d="M100 157 l2.3 4.7 5.2 .8 -3.8 3.6 .9 5.1 -4.6 -2.4 -4.6 2.4 .9 -5.1 -3.8 -3.6 5.2 -.8 z" fill="#fff8d6"/>` },
+    zonnebril: { plek: 'gezicht', naam: 'een coole zonnebril', emoji: '🕶️', svg: `
+      <rect x="64" y="80" width="34" height="22" rx="9" fill="#1d1c22"/>
+      <rect x="102" y="80" width="34" height="22" rx="9" fill="#1d1c22"/>
+      <path d="M98 88 h4 M64 86 l-14 -6 M136 86 l14 -6" stroke="#1d1c22" stroke-width="4" stroke-linecap="round"/>
+      <path d="M70 86 l8 -3 M108 86 l8 -3" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".5"/>` },
+    bril: { plek: 'gezicht', naam: 'een slimme bril', emoji: '👓', svg: `
+      <circle cx="82" cy="90" r="15" fill="#fff" fill-opacity=".12" stroke="#8b5a2b" stroke-width="3.5"/>
+      <circle cx="118" cy="90" r="15" fill="#fff" fill-opacity=".12" stroke="#8b5a2b" stroke-width="3.5"/>
+      <path d="M97 88 q3 -4 6 0 M67 87 l-15 -6 M133 87 l15 -6" stroke="#8b5a2b" stroke-width="3.5" fill="none" stroke-linecap="round"/>` },
+    koptelefoon: { plek: 'oren', naam: 'een koptelefoon', emoji: '🎧', svg: `
+      <path d="M58 70 Q100 4 142 70" stroke="#4b4f5c" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <rect x="46" y="60" width="22" height="34" rx="9" fill="#e86a8a"/>
+      <rect x="132" y="60" width="22" height="34" rx="9" fill="#e86a8a"/>` },
+    oorwarmers: { plek: 'oren', naam: 'pluizige oorwarmers', emoji: '☁️', svg: `
+      <path d="M64 50 Q100 18 136 50" stroke="#b58ad8" stroke-width="5" fill="none"/>
+      <g fill="#f3e6ff" stroke="#c9a8ea" stroke-width="2.5">
+        <circle cx="64" cy="58" r="20"/><circle cx="136" cy="58" r="20"/>
+      </g>
+      <g fill="#fff" opacity=".8"><circle cx="58" cy="52" r="5"/><circle cx="130" cy="52" r="5"/></g>` },
+    strik: { plek: 'oren', naam: 'een roze strik', emoji: '🎀', svg: `
+      <g transform="translate(140 46) rotate(20)">
+        <path d="M0 0 L-18 -12 L-18 12 Z M0 0 L18 -12 L18 12 Z" fill="#f27aa0"/>
+        <circle r="5.5" fill="#e0557f"/>
+      </g>` },
+    bloem: { plek: 'oren', naam: 'een bloem', emoji: '🌼', svg: `
+      <g transform="translate(58 46)">
+        <g fill="#fff6c9" stroke="#f2c84b" stroke-width="2">
+          <circle cx="0" cy="-10" r="7"/><circle cx="9.5" cy="-3" r="7"/><circle cx="6" cy="8" r="7"/>
+          <circle cx="-6" cy="8" r="7"/><circle cx="-9.5" cy="-3" r="7"/>
+        </g>
+        <circle r="6" fill="#f0932b"/>
+      </g>` },
+    muts: { plek: 'hoofd', naam: 'een muts met een pompon', emoji: '🧶', svg: `
+      <path d="M50 80 Q50 32 100 32 Q150 32 150 80 Z" fill="#2f9e6e"/>
+      <rect x="48" y="70" width="104" height="16" rx="8" fill="#237a55"/>
+      <path d="M66 72 v12 M82 72 v12 M98 72 v12 M114 72 v12 M130 72 v12" stroke="#2f9e6e" stroke-width="3"/>
+      <circle cx="100" cy="28" r="11" fill="#fdfcf8" stroke="#e4dfd3" stroke-width="2"/>` },
+    kerstmuts: { plek: 'hoofd', naam: 'een kerstmuts', emoji: '🎅', svg: `
+      <path d="M58 70 Q66 22 118 18 Q150 16 162 42 Q142 30 128 34 Q140 50 144 70 Z" fill="#d9534f"/>
+      <rect x="52" y="64" width="96" height="16" rx="8" fill="#fdfcf8" stroke="#e4dfd3" stroke-width="2"/>
+      <circle cx="162" cy="44" r="10" fill="#fdfcf8" stroke="#e4dfd3" stroke-width="2"/>` },
+    kroon: { plek: 'hoofd', naam: 'een kroon', emoji: '👑', svg: `
+      <path d="M68 60 L68 32 L84 46 L100 24 L116 46 L132 32 L132 60 Z" fill="#f6c445" stroke="#d9a21b" stroke-width="3" stroke-linejoin="round"/>
+      <circle cx="100" cy="50" r="5" fill="#e0557f"/><circle cx="82" cy="53" r="3.5" fill="#3b6fd8"/><circle cx="118" cy="53" r="3.5" fill="#3b6fd8"/>` },
+    feesthoed: { plek: 'hoofd', naam: 'een feesthoedje', emoji: '🥳', svg: `
+      <g transform="rotate(12 104 40)">
+        <path d="M82 60 L104 8 L126 60 Z" fill="#8a6fe0"/>
+        <path d="M93 34 L115 34 M87 48 L121 48" stroke="#f6c445" stroke-width="5"/>
+        <circle cx="104" cy="8" r="7" fill="#f27aa0"/>
+      </g>` },
+    hogeHoed: { plek: 'hoofd', naam: 'een hoge hoed', emoji: '🎩', svg: `
+      <rect x="72" y="10" width="56" height="46" rx="4" fill="#2c2b33"/>
+      <rect x="72" y="42" width="56" height="9" fill="#d9534f"/>
+      <ellipse cx="100" cy="57" rx="42" ry="8" fill="#2c2b33"/>` },
+    pet: { plek: 'hoofd', naam: 'een pet', emoji: '🧢', svg: `
+      <path d="M58 64 Q60 28 100 28 Q140 28 142 64 Z" fill="#3b6fd8"/>
+      <path d="M104 58 Q152 50 174 64 Q146 74 104 66 Z" fill="#2a56b3"/>
+      <circle cx="100" cy="30" r="4" fill="#2a56b3"/>` }
+  };
+
+  function spulletjes(aan) {
+    const lijst = (aan || []).map((id) => SPULLEN[id]).filter(Boolean);
+    return PLEKKEN.map((plek) => lijst.filter((s) => s.plek === plek).map((s) => s.svg).join('')).join('');
+  }
+
+  function svg(stemming, naam, aan) {
     const g = GEZICHTEN[stemming] || GEZICHTEN.blij;
     const zwaait = stemming === 'zwaai';
     return `
@@ -117,16 +198,18 @@ const Panda = (() => {
       ${g.ogen}
       ${g.mond}
       ${g.extra}
+      ${spulletjes(aan)}
     </svg>`;
   }
 
-  function render(el, stemming, naam) {
+  // aan: de ids van de spulletjes die Mochi draagt (zie SPULLEN).
+  function render(el, stemming, naam, aan) {
     if (!el) return;
     el.dataset.stemming = stemming;
-    el.innerHTML = svg(stemming, naam || 'Mochi');
+    el.innerHTML = svg(stemming, naam || 'Mochi', aan);
   }
 
-  return { render };
+  return { render, svg, SPULLEN, PLEKKEN };
 })();
 
 if (typeof module !== 'undefined') { module.exports = { Panda }; }

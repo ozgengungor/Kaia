@@ -260,9 +260,10 @@ gebruiken. Een nieuw plan (breien, naaien) is een object in `plannen` in
 
 ## Toetstraining met Mochi: van 20 oktober tot de IEP-toets
 
-Een dagplan van **dinsdag 20 oktober 2026 tot en met vrijdag 15 januari 2027**
-(88 dagen, ook in het weekend en de vakanties). De eerste 14 dagen waren voor
-de Boom-toetsen van begin groep 8; dag 15 tot en met 88 werken toe naar de
+Een dagplan van **dinsdag 20 oktober 2026 tot en met vrijdag 22 januari 2027**
+(95 dagen, ook in het weekend en de vakanties; dag 89–95 zijn er later bij
+gekomen, in `mochi-lezen-3.js` en `mochi-taal-3.js`). De eerste 14 dagen waren voor
+de Boom-toetsen van begin groep 8; dag 15 tot en met 95 werken toe naar de
 IEP-doorstroomtoets in januari. Op het startscherm staan de dagen per week; de
 week van vandaag staat open. Elke dag komen alle zeven toetsen aan bod, samen ongeveer 48 minuten.
 De tijd is verdeeld naar de vorige uitslag: de meeste tijd gaat naar de C's,
@@ -422,6 +423,32 @@ dat zijn er ongeveer 100 van de 908. De antwoorden gaan naar het logboek; op
 de ouderpagina staan ze bij Mochi als "🎯 Werkwoordenjacht (spel)", los van
 het onderdeel Werkwoorden.
 
+### Mochi's reis: het spelletje eromheen
+
+Bovenaan het startscherm van Mochi staat een kaart: een slingerpad van het
+Bamboebos naar de **Toetstop**, met een stip voor elke dag van het plan. Elke
+dag die helemaal klaar is, is een stap van Mochi (in welke volgorde maakt niet
+uit, dus een gemiste dag inhalen telt ook). Verder:
+
+- **Bamboe** 🎋: 1 per goed antwoord, 5 per onderdeel, 20 per hele dag, +3
+  voor een herhaling die nu goed gaat en +2 voor een oefenvraag na een fout.
+  Bamboe gaat er nooit af; een onderdeel opnieuw doen levert alleen het
+  verschil op als het beter ging.
+- **Reeks** 🔥: dagen op rij met een hele dag klaar. Eén rustdag per week
+  (ma–zo) mag, dan blijft de reeks staan.
+- **Badges** 🏅: 17 stuks, voor vaardigheden (Komma-kampioen, Werkwoordwonder:
+  werkwoorden die eerst fout gingen en nu goed, Rekenridder…) en voor
+  doorzetten. Een nieuwe badge verschijnt op het scorescherm na een onderdeel.
+- **Een cadeautje na elke dag** 🎁: iets wat Mochi kan dragen (muts, sjaal,
+  kroon, zonnebril…; getekend in `panda.js`). In "Badges en Mochi's kast" doe
+  je het Mochi aan; per plek (hoofd, oren, gezicht, nek) één tegelijk. Is de
+  kast vol, dan is het een kist bamboe. Wie de top haalt, krijgt de medaille.
+
+Alles staat in `mochi-reis.js`, per kind in localStorage. Wat er al gedaan
+was voordat het spelletje er was, telt mee: bamboe, stappen en badges worden
+de eerste keer uit de bestaande voortgang berekend, met twee cadeautjes als
+welkom. "Voortgang wissen" wist ook de reis.
+
 ## Voor ouders: wat is er geoefend?
 
 Elk antwoord dat een kind geeft (bij Kaia, Pluis en Mochi) gaat naar de server:
@@ -537,6 +564,7 @@ in `.env`. De API-sleutel heeft alleen de permissie *text-to-speech* nodig.
 | `mochi-lezen.js` | De teksten en vragen voor hardop lezen en begrijpend lezen, per dag. |
 | `mochi-spelling.js` | De werkwoordzinnen en spellingwoorden per dag, en de woorden voor de woordrij. |
 | `mochi-lezen-2.js`, `mochi-spelling-2.js` | De oefenstof voor dag 15–88 (3 november – 15 januari), achter de eerste 14 dagen gezet. |
+| `mochi-lezen-3.js`, `mochi-taal-3.js` | De oefenstof voor dag 89–95 (16–22 januari): lezen, en werkwoorden, woorden en zinnen. |
 | `mochi-pittig.js` | De extra pittige werkwoordzinnen en woorden vanaf 7 december, en de niveaus daarvan en van de plus-sommen. |
 | `mochi-zinnen.js` | Zinnen: leestekens en zinsbouw per dag vanaf 7 december (komma's plaatsen, woorden aantikken, welke zin of welk woord). |
 | `rekensommen.js` | Maakt de rekensommen van elke dag, met antwoord en uitleg. |
@@ -552,6 +580,7 @@ in `.env`. De API-sleutel heeft alleen de permissie *text-to-speech* nodig.
 | `mochi-uitleg.js` | De regelkaarten: uitleg, voorbeelden en ezelsbruggetjes die Mochi bij een fout laat zien. |
 | `niveaus.js` | Zoekt het niveau van een vraag op (voor de app en de ouderpagina). |
 | `toetstraining.js` | De logica van de toetstraining: dagen, woordrij, stopwatch, vragen en voortgang. |
+| `mochi-reis.js` | Mochi's reis: de kaart naar de Toetstop, bamboe, de reeks, badges en de cadeautjes na elke dag. |
 | `werkwoordspel.js` | De Werkwoordenjacht: een spel met de werkwoordzinnen van Mochi, met zelfgemaakte foute keuzes. |
 | `server.js` | Server voor lokaal draaien en deployen, met het API voor logboek, inloggen, koppelen en beheer. |
 | `profiel.js` | Wie oefent er: de tablet koppelen aan een gezin en het kind kiezen; voortgang per kind. |

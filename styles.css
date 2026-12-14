@@ -990,3 +990,91 @@ body.groep-mochi .balk { background: rgba(242,247,242,.92); }
   .tekst { padding: 18px 16px; }
   .welkom { gap: 8px; }
 }
+
+/* ================= MOCHI'S REIS (mochi-reis.js) ================= */
+.mr-kaart {
+  margin: 0 0 22px; padding: 16px; border: 2px solid var(--groen); border-radius: var(--radius);
+  background: linear-gradient(180deg, var(--groen-licht), var(--papier) 75%); box-shadow: var(--schaduw);
+}
+.mr-kaart-boven { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.mr-kaart h2 { margin: 0; font-size: 1.1rem; }
+.mr-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.mr-chip {
+  display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; border-radius: 999px;
+  background: var(--papier); border: 1.5px solid var(--rand); font-size: .85rem; white-space: nowrap;
+}
+.mr-chip.is-vuur { border-color: var(--oranje); background: var(--oranje-licht); }
+.mr-kaart-svg { display: block; width: 100%; height: auto; margin: 10px 0 4px; overflow: visible; }
+.mr-pad { fill: none; stroke: var(--creme-diep); stroke-width: 22; stroke-linecap: round; }
+.mr-pad-gezet { fill: none; stroke: #a8dcc1; stroke-width: 22; stroke-linecap: round; }
+.mr-stip { fill: var(--papier); stroke: var(--rand); stroke-width: 3; }
+.mr-stip.is-gezet { fill: var(--groen); stroke: var(--groen-diep); }
+.mr-stip.is-volgende { fill: var(--oranje-licht); stroke: var(--oranje); stroke-width: 4; animation: mr-puls 1.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+@keyframes mr-puls { 50% { transform: scale(1.35); } }
+.mr-bord, .mr-top, .mr-vlag { font-size: 34px; text-anchor: middle; dominant-baseline: middle; }
+.mr-top { font-size: 54px; }
+.mr-kaart-onder { margin: 4px 0 12px; color: var(--inkt-zacht); }
+.mr-naar-kast {
+  font: inherit; font-weight: 700; cursor: pointer; padding: 10px 16px; border-radius: 999px;
+  border: 2px solid var(--groen); background: var(--papier); color: var(--groen-diep);
+}
+.mr-naar-kast:hover { background: var(--groen-licht); }
+
+.mr-uitleg { color: var(--inkt-zacht); margin: 4px 0 10px; }
+.mr-kast-paspop { display: flex; align-items: center; gap: 16px; margin-top: 14px; }
+.mr-kast-paspop .regel-kop { margin-top: 0; }
+.mr-kast { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px; }
+.mr-spul {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px; border-radius: 14px;
+  border: 2px solid var(--rand); background: var(--papier); font: inherit; font-size: .85rem; cursor: pointer; text-align: center;
+}
+.mr-spul-emoji { font-size: 1.8rem; line-height: 1; }
+.mr-spul.is-aan { border-color: var(--groen); background: var(--groen-licht); font-weight: 700; }
+.mr-spul.is-dicht { cursor: default; opacity: .45; border-style: dashed; }
+.mr-badges { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.mr-badge {
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 4px; padding: 12px 8px;
+  border-radius: 14px; border: 2px dashed var(--rand); background: var(--papier);
+}
+.mr-badge .mr-badge-emoji { filter: grayscale(1); opacity: .45; }
+.mr-badge small { color: var(--inkt-zacht); font-size: .78rem; }
+.mr-badge.is-verdiend { border: 2px solid #f2c84b; background: #fff8e1; }
+.mr-badge.is-verdiend .mr-badge-emoji { filter: none; opacity: 1; }
+.mr-badge-emoji { font-size: 2rem; line-height: 1; }
+.mr-badge-klaar { color: var(--groen-diep); font-weight: 700; font-size: .8rem; }
+.mr-balk { display: block; width: 80%; height: 8px; border-radius: 4px; background: var(--creme-diep); overflow: hidden; }
+.mr-balk span { display: block; height: 100%; background: var(--oranje); border-radius: 4px; }
+.mr-regels { padding-left: 0; list-style: none; display: grid; gap: 8px; }
+.mr-regels li { background: var(--papier); border: 1.5px solid var(--rand); border-radius: 12px; padding: 10px 12px; }
+.regel-kop small { text-transform: none; letter-spacing: 0; font-weight: 400; }
+
+.mr-beloning { display: grid; gap: 8px; margin: 0 0 14px; text-align: center; }
+.mr-nieuwe-badge { text-align: left; }
+.mr-erbij { margin: 0; font-size: 1.3rem; font-weight: 800; color: var(--groen-diep); animation: mr-op .5s ease-out; }
+.mr-erbij span { font-size: .9rem; font-weight: 400; color: var(--inkt-zacht); }
+.mr-nieuwe-badge {
+  display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 14px;
+  border: 2px solid #f2c84b; background: #fff8e1; animation: mr-op .6s ease-out;
+}
+.mr-nieuwe-badge small { display: block; color: var(--inkt-zacht); }
+@keyframes mr-op { from { transform: translateY(8px) scale(.95); opacity: 0; } }
+
+.mr-verrassing { text-align: center; max-width: 520px; margin: 0 auto; padding-top: 24px; }
+.mr-verrassing-kop { font-size: 1.4rem; font-weight: 800; margin: 8px 0; }
+.mr-cadeau {
+  display: inline-flex; flex-direction: column; align-items: center; gap: 8px; margin: 18px auto; padding: 18px 28px;
+  font: inherit; font-size: 5rem; line-height: 1; background: none; border: 0; cursor: pointer; animation: mr-wiebel 1.4s ease-in-out infinite;
+}
+.mr-cadeau span { font-size: 1rem; font-weight: 700; color: var(--inkt-zacht); }
+@keyframes mr-wiebel { 0%, 60%, 100% { transform: rotate(0); } 70% { transform: rotate(-8deg); } 80% { transform: rotate(8deg); } 90% { transform: rotate(-4deg); } }
+.mr-onthulling { animation: mr-op .6s ease-out; }
+.mr-pas { width: 180px; margin: 0 auto; }
+.mr-kist { font-size: 5rem; margin: 10px 0; }
+.mr-knoppen { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 16px; }
+@media (prefers-reduced-motion: reduce) {
+  .mr-stip.is-volgende, .mr-cadeau, .mr-erbij, .mr-nieuwe-badge, .mr-onthulling { animation: none; }
+}
+@media (max-width: 560px) {
+  .mr-kaart { padding: 12px; }
+  .mr-kast-paspop .panda-groot { width: 96px; }
+}

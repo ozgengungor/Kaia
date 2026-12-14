@@ -1,5 +1,5 @@
 /*
- * Mochi — de toetstraining: een dagplan van 20 oktober tot en met 15 januari.
+ * Mochi — de toetstraining: een dagplan van 20 oktober tot en met 22 januari.
  *
  * Drie schermen: alle dagen, één dag met zijn zeven onderdelen, en het
  * oefenscherm. Op het oefenscherm draait één van drie soorten:
@@ -31,6 +31,7 @@
   const GEVOELENS = ['Vlot, bijna geen foutjes', 'Een paar keer gehaperd', 'Best lastig'];
 
   let voortgang = laad(OPSLAG, null) || { dagen: {} };
+  MochiReis.init({ voortgang: () => voortgang });
   let dagNr = 0;            // de dag die open is (0 = 20 oktober)
   let onderdeel = null;     // het onderdeel dat open is
   let soort = null;         // 'woordrij' | 'hardop' | 'vragen'
@@ -42,12 +43,14 @@
   let sessie = null;        // voor het logboek: één keer een onderdeel doen
   let klok = null;          // { start, interval, ... } van de woordrij of de stopwatch
   let meting = null;        // wat de woordrij of het hardop lezen opleverde
+  let bamboeBijStart = 0;   // voor "+12 bamboe" na een onderdeel (mochi-reis.js)
+  let verrassing = null;    // het cadeautje als de dag net klaar is
 
   /* ------------------------------------------------------------------ */
   /*  Hulpjes                                                            */
   /* ------------------------------------------------------------------ */
 
-  function panda(sel, stemming) { Panda.render($(sel), stemming, NAAM); }
+  function panda(sel, stemming) { Panda.render($(sel), stemming, NAAM, MochiReis.aan()); }
   function zeg(tekst) { $('#m-praatje').textContent = tekst; }
   function vul(tekst) { return tekst.replace('{naam}', NAAM).replace('{dag}', dagNr + 1).replace('{aantal}', MOCHI.onderdelenVan(dagNr).length); }
 
@@ -98,8 +101,11 @@
 
   function bewaarResultaat(resultaat) {
     if (!voortgang.dagen[dagNr]) voortgang.dagen[dagNr] = {};
+    const wasKlaar = dagKlaar(dagNr);
     voortgang.dagen[dagNr][onderdeel.id] = { ...resultaat, op: new Date().toISOString().slice(0, 10) };
     bewaar(OPSLAG, voortgang);
+    MochiReis.onderdeelKlaar(dagNr, onderdeel.id, resultaat);
+    if (!wasKlaar && dagKlaar(dagNr)) verrassing = MochiReis.dagIsKlaar(dagNr) || verrassing;
     Logboek.klaar({
       wie: 'mochi', onderdeel: onderdeel.id, titel: onderdeel.titel, sessie, dag: dagNr,
       score: resultaat.goed, totaal: resultaat.van, resultaat: resultaatTekst(onderdeel.id, resultaat)
@@ -131,7 +137,12 @@
     stopSpreken();
     stopKlok();
     const nu = vandaagNr();
+    if (!praatje && MochiReis.welkom()) {
+      praatje = `Nieuw: mijn reis naar de Toetstop! Voor alles wat je al gedaan hebt, kreeg je ${MochiReis.bamboe()} bamboe en twee cadeautjes. Kijk maar eens in mijn kast.`;
+    }
     panda('#panda-start', praatje ? 'juich' : 'zwaai');
+    $('#m-reis').innerHTML = MochiReis.kaartHtml();
+    $('#mr-naar-kast').addEventListener('click', toonKast);
     $('#m-welkom').textContent = praatje
       || (nu < 0 ? MOCHI.voorBegin : nu >= MOCHI.dagen ? MOCHI.naEinde : vul(kies(MOCHI.welkom)));
     $('#m-ondertitel').textContent =
@@ -249,6 +260,7 @@
   function startOnderdeel(o) {
     stopSpreken();
     stopKlok();
+    bamboeBijStart = MochiReis.bamboe();
     o = info(o);
     onderdeel = o;
     meting = null;
@@ -720,6 +732,7 @@
     }
     const gegeven = v.vorm === 'mc' ? v.opties[keuze] : (v.vorm === 'komma' || v.vorm === 'tik') ? zinTekst(v, keuze) : keuze;
     antwoorden[vraagNr] = { goed, gegeven, juist: v.vorm === 'mc' ? v.opties[v.goed] : juist };
+    MochiReis.antwoord({ id: onderdeel.id, v, goed });
     if (HERHAAL.has(onderdeel.id) && !v.oefen) {
       if (!goed) onthoudFout(onderdeel.id, v.bron.dag, v.bron.nr);
       else if (v.herhaling) vergeetFout(onderdeel.id, v.bron.dag, v.bron.nr);
@@ -781,8 +794,10 @@
     $('#m-stippen').innerHTML = tellers.map((i) => `<span class="stip ${antwoorden[i].goed ? 'goed' : 'fout'}"></span>`).join('');
     // De regels die bij de fouten horen, één keer elk: om nog even naar te kijken.
     const kaarten = [...new Set(tellers.filter((i) => !antwoorden[i].goed).map((i) => regelkaartVoor(vragen[i])).filter(Boolean))];
+    const beloning = MochiReis.beloningHtml(MochiReis.bamboe() - bamboeBijStart, MochiReis.nieuweBadges());
     $('#m-kaart').innerHTML = `
       <p class="m-score"><b>${goed}</b> van de ${van} goed</p>
+      ${beloning}
       <ol class="m-overzicht">${tellers.map((i) => { const a = antwoorden[i]; return `
         <li class="${a.goed ? 'is-goed' : 'is-fout'}">
           <span>${a.goed ? '✅' : '❌'}</span>
@@ -798,7 +813,7 @@
     const volgende = volgendeOnderdeel(dagNr);
     const knop = $('#m-knop');
     knop.disabled = false;
-    knop.textContent = volgende ? `Verder: ${volgende.titel.toLowerCase()} →` : '🎉 Dag klaar!';
+    knop.textContent = volgende ? `Verder: ${volgende.titel.toLowerCase()} →` : verrassing ? '🎁 Dag klaar! Open je cadeautje' : '🎉 Dag klaar!';
     soort = 'klaar';
     const terug = $('#m-knop-2');
     terug.hidden = !volgende;
@@ -958,6 +973,23 @@
   }
 
   /* ------------------------------------------------------------------ */
+  /*  Mochi's reis: de kast met badges, en het cadeautje na een dag      */
+  /* ------------------------------------------------------------------ */
+
+  function toonKast() {
+    stopSpreken();
+    MochiReis.tekenKast($('#mr-kast-inhoud'), () => panda('#panda-start', 'blij'));
+    toonScherm('scherm-m-kast');
+  }
+
+  function toonVerrassing() {
+    const cadeau = verrassing;
+    verrassing = null;
+    MochiReis.tekenVerrassing($('#mr-verrassing-inhoud'), cadeau, () => toonStart());
+    toonScherm('scherm-m-verrassing');
+  }
+
+  /* ------------------------------------------------------------------ */
   /*  De grote knop onderaan                                             */
   /* ------------------------------------------------------------------ */
 
@@ -965,6 +997,7 @@
     if (soort === 'klaar') {
       const volgende = volgendeOnderdeel(dagNr);
       if (volgende) startOnderdeel(volgende);
+      else if (verrassing) toonVerrassing();
       else toonDag(dagNr);
       return;
     }
@@ -1002,6 +1035,7 @@
     if (!confirm('Weet je het zeker? Alle resultaten van de toetstraining verdwijnen dan.')) return;
     voortgang = { dagen: {} };
     bewaar(OPSLAG, voortgang);
+    MochiReis.wis();
     toonStart();
   });
 
