@@ -245,7 +245,6 @@
             <span class="m-onderdeel-toets">Boom-toets: ${escapeHtml(o.toets)}</span>
           </span>
           <span class="m-onderdeel-rechts">
-            <span class="m-onderdeel-tijd">± ${o.minuten} min</span>
             <span class="m-onderdeel-score">${r ? `✅ ${escapeHtml(resultaatTekst(o.id, r))}` : o.id === (volgende && volgende.id) ? '👉' : ''}</span>
           </span>
         </button>`;
@@ -274,7 +273,7 @@
     meting = null;
     sessie = Logboek.nieuweSessie();
     $('#m-onderdeel-label').textContent = `${o.emoji} ${o.titel}`;
-    $('#m-onderdeel-toets').textContent = `Dag ${dagNr + 1} · oefent voor ${o.toets} · ± ${o.minuten} min`;
+    $('#m-onderdeel-toets').textContent = `Dag ${dagNr + 1} · oefent voor ${o.toets}`;
     panda('#panda-oefen', 'blij');
     zeg(o.tip);
     $('#m-stippen').innerHTML = '';
