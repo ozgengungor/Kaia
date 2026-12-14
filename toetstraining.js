@@ -239,12 +239,35 @@
     const lijst = $('#m-onderdelen');
     lijst.innerHTML = '';
     const volgende = volgendeOnderdeel(nr);
+    const eerst = eerstTerugblik(nr);
+
+    // Bovenaan: de foutjes van de vorige oefendag (als die er zijn).
+    const t = terugblikVan(nr);
+    if (t) {
+      const r = resultaten(nr)[TERUGBLIK.id];
+      const li = document.createElement('li');
+      li.className = 'm-terugblik-rij';
+      li.innerHTML = `
+        <button type="button" class="m-onderdeel m-terugblik ${r ? 'is-klaar' : ''} ${eerst ? 'is-volgende' : ''}">
+          <span class="m-onderdeel-emoji">${TERUGBLIK.emoji}</span>
+          <span class="m-onderdeel-tekst">
+            <span class="m-onderdeel-titel">${escapeHtml(terugblikTitel(t))}</span>
+            <span class="m-onderdeel-uitleg">${t.vragen.length === 1 ? 'Eén vraag ging' : `${t.vragen.length} vragen gingen`} ${t.gisteren ? 'gisteren' : 'de vorige keer'} mis. Probeer ze nog één keer!</span>
+            <span class="m-onderdeel-toets">Extra · telt niet mee voor de dag</span>
+          </span>
+          <span class="m-onderdeel-rechts">
+            <span class="m-onderdeel-score">${r ? `✅ ${escapeHtml(resultaatTekst(TERUGBLIK.id, r))}` : eerst ? '👉' : ''}</span>
+          </span>
+        </button>`;
+      li.querySelector('button').addEventListener('click', () => startOnderdeel(TERUGBLIK));
+      lijst.appendChild(li);
+    }
     MOCHI.onderdelenVan(nr).forEach((onderdeelVanPlan, i) => {
       const o = info(onderdeelVanPlan, nr);
       const r = resultaten(nr)[o.id];
       const li = document.createElement('li');
       li.innerHTML = `
-        <button type="button" class="m-onderdeel ${r ? 'is-klaar' : ''} ${o.id === (volgende && volgende.id) ? 'is-volgende' : ''}">
+        <button type="button" class="m-onderdeel ${r ? 'is-klaar' : ''} ${!eerst && o.id === (volgende && volgende.id) ? 'is-volgende' : ''}">
           <span class="m-onderdeel-emoji">${o.emoji}</span>
           <span class="m-onderdeel-tekst">
             <span class="m-onderdeel-titel">${i + 1}. ${escapeHtml(o.titel)}</span>
@@ -252,7 +275,7 @@
             <span class="m-onderdeel-toets">Boom-toets: ${escapeHtml(o.toets)}</span>
           </span>
           <span class="m-onderdeel-rechts">
-            <span class="m-onderdeel-score">${r ? `✅ ${escapeHtml(resultaatTekst(o.id, r))}` : o.id === (volgende && volgende.id) ? '👉' : ''}</span>
+            <span class="m-onderdeel-score">${r ? `✅ ${escapeHtml(resultaatTekst(o.id, r))}` : !eerst && o.id === (volgende && volgende.id) ? '👉' : ''}</span>
           </span>
         </button>`;
       li.querySelector('button').addEventListener('click', () => startOnderdeel(onderdeelVanPlan));
@@ -260,8 +283,13 @@
     });
 
     const knop = $('#m-dag-start');
-    knop.textContent = volgende ? `${aantalGedaan(nr) ? 'Verder met' : 'Begin met'} ${volgende.titel.toLowerCase()} →` : '✅ Klaar! Terug naar alle dagen';
+    knop.textContent = eerst ? `Begin met de ${terugblikTitel(t).toLowerCase()} →` : volgende ? `${aantalGedaan(nr) ? 'Verder met' : 'Begin met'} ${volgende.titel.toLowerCase()} →` : '✅ Klaar! Terug naar alle dagen';
     toonScherm('scherm-m-dag');
+  }
+
+  // Begint de dag met de terugblik? Alleen als er nog niets gedaan is.
+  function eerstTerugblik(nr) {
+    return !resultaten(nr)[TERUGBLIK.id] && aantalGedaan(nr) === 0 && Boolean(terugblikVan(nr));
   }
 
   /* ------------------------------------------------------------------ */
@@ -286,7 +314,16 @@
     $('#m-stippen').innerHTML = '';
     $('#m-knop-2').hidden = true;
 
-    if (o.id === 'woordrij') { soort = 'woordrij'; tekenWoordrij(); }
+    if (o.id === TERUGBLIK.id) {
+      const t = terugblikVan(dagNr);
+      soort = 'vragen';
+      vragen = t ? t.vragen : [];
+      $('#m-onderdeel-label').textContent = `${o.emoji} ${t ? terugblikTitel(t) : o.titel}`;
+      $('#m-onderdeel-toets').textContent = `Dag ${dagNr + 1} · telt niet mee voor de dag`;
+      vraagNr = 0;
+      antwoorden = [];
+      if (vragen.length) tekenVraag(); else toonDag(dagNr);
+    } else if (o.id === 'woordrij') { soort = 'woordrij'; tekenWoordrij(); }
     else if (o.id === 'hardop') { soort = 'hardop'; tekenHardop(); }
     else {
       soort = 'vragen';
@@ -431,6 +468,51 @@
       .filter(Boolean);
   }
 
+  /* ---------- Foutjes van gisteren ---------- */
+  // Elke dag begint (als dat kan) met de vragen die op de vorige oefendag fout
+  // gingen, bij alle onderdelen met vragen, ook lezen. Het is een extra stap:
+  // hij telt niet mee voor "dag klaar". Wat fout ging staat per plandag in
+  // voortgang.mis[dag] = [{ o, d, n, g }] (onderdeel, bron-dag, vraagnummer,
+  // het gegeven antwoord). Van vóór die lijst gebruiken we voortgang.fouten.
+  const TERUGBLIK_MAX = 10;
+  const TERUGBLIK = {
+    id: 'terugblik', emoji: '🩹', titel: 'Foutjes van gisteren', toets: 'alle toetsen',
+    uitleg: 'Wat gisteren misging, nog één keer. Telt niet mee voor de dag, maar zo onthoud je het wel!',
+    tip: 'Dit ging de vorige keer mis. Lees de vraag rustig en denk aan de uitleg van toen.'
+  };
+
+  function onthoudMis(o, d, n, g) {
+    if (!voortgang.mis) voortgang.mis = {};
+    const lijst = voortgang.mis[dagNr] || (voortgang.mis[dagNr] = []);
+    if (lijst.some((x) => x.o === o && x.d === d && x.n === n)) return;
+    lijst.push({ o, d, n, g: String(g ?? '') });
+    bewaar(OPSLAG, voortgang);
+  }
+
+  // De laatste dag vóór nr waarop iets geoefend is, of -1.
+  function vorigeOefendag(nr) {
+    for (let p = nr - 1; p >= 0; p--) {
+      if (Object.keys(resultaten(p)).some((id) => id !== TERUGBLIK.id) || (voortgang.mis && voortgang.mis[p])) return p;
+    }
+    return -1;
+  }
+
+  // { dag, gisteren, vragen } of null als er niets te herhalen is.
+  function terugblikVan(nr) {
+    const p = vorigeOefendag(nr);
+    if (p < 0) return null;
+    const lijst = (voortgang.mis && voortgang.mis[p]) || fouten().filter((f) => f.op === p);
+    const vragen = lijst.slice(0, TERUGBLIK_MAX).map((f) => {
+      const v = maakVragen(f.o, f.d)[f.n];
+      return v ? { ...v, o: f.o, terugblik: true, label: `🩹 ${p === nr - 1 ? 'Gisteren' : 'Vorige keer'} fout · ${v.label}`, bron: { dag: f.d, nr: f.n } } : null;
+    }).filter(Boolean);
+    return vragen.length ? { dag: p, gisteren: p === nr - 1, vragen } : null;
+  }
+  const terugblikTitel = (t) => (t.gisteren ? 'Foutjes van gisteren' : `Foutjes van dag ${t.dag + 1}`);
+
+  // Het onderdeel van een vraag: bij de terugblik heeft elke vraag zijn eigen.
+  const oid = (v) => (v && v.o) || onderdeel.id;
+
   /* ---------- Leren van een fout ---------- */
   // Bij een fout legt Mochi meer uit dan alleen het goede antwoord: wat er
   // misging in jouw antwoord, de regel erachter (mochi-uitleg.js), en je kunt
@@ -438,7 +520,7 @@
 
   function regelkaartVoor(v) {
     if (typeof MOCHI_REGELS === 'undefined') return null;
-    const id = onderdeel.id;
+    const id = oid(v);
     if (id === 'werkwoorden' || id === 'woorden' || id === 'zinnen') return (MOCHI_REGELS[id] && MOCHI_REGELS[id][v.soort]) || null;
     if (id === 'rekenen') {
       const label = typeof Niveaus !== 'undefined' ? Niveaus.van('rekenen', v.bron.dag, v.bron.nr) : null;
@@ -515,16 +597,16 @@
 
   // Wat ging er mis in jouw antwoord? (HTML; leeg als er niets bijzonders te zeggen is.)
   function diagnose(v, gegeven) {
-    if (onderdeel.id === 'werkwoorden') {
+    if (oid(v) === 'werkwoorden') {
       const juist = [].concat(v.goed)[0];
       const zin = diagnoseWerkwoord(gegeven, juist, v.soort);
       return `Jij schreef <b>${markeerVerschil(gegeven, juist)}</b>, het goede antwoord is <b>${markeerVerschil(juist, gegeven)}</b>.${zin ? ` ${escapeHtml(zin)}` : ''}`;
     }
-    if (onderdeel.id === 'woorden') {
+    if (oid(v) === 'woorden') {
       const juist = v.opties[v.goed];
       return `Jij koos <b>${markeerVerschil(gegeven, juist)}</b>, maar het is <b>${markeerVerschil(juist, gegeven)}</b>. Kijk naar het gekleurde stukje.`;
     }
-    if (onderdeel.id === 'rekenen' && v.vorm === 'getal') return escapeHtml(diagnoseSom(gegeven, v.som.antwoord));
+    if (oid(v) === 'rekenen' && v.vorm === 'getal') return escapeHtml(diagnoseSom(gegeven, v.som.antwoord));
     if (v.vorm === 'komma') {
       const goed = v.woorden.map((w, i) => (v.goedeGaten.includes(i) ? metKomma(escapeHtml(w), '<mark>,</mark>') : escapeHtml(w))).join(' ');
       const teVeel = keuze.filter((i) => !v.goedeGaten.includes(i)).length;
@@ -534,11 +616,11 @@
     if (v.vorm === 'tik') {
       return `Het goede antwoord: <b>${escapeHtml(zinTekst(v, v.goedeWoorden))}</b>.${keuze.length ? ` Jij tikte: ${escapeHtml(zinTekst(v, keuze))}.` : ''}`;
     }
-    if (onderdeel.id === 'zinnen' && v.zinsKeuze) {
+    if (oid(v) === 'zinnen' && v.zinsKeuze) {
       const juist = v.opties[v.goed];
       return `Jij koos: ${markeerVerschil(gegeven, juist)}<br>Goed is: <b>${markeerVerschil(juist, gegeven)}</b>`;
     }
-    if (onderdeel.id === 'zinnen') {
+    if (oid(v) === 'zinnen') {
       const juist = v.opties[v.goed];
       return `Jij koos <b>${escapeHtml(gegeven)}</b>, het goede woord is <b>${escapeHtml(juist)}</b>.`;
     }
@@ -549,7 +631,7 @@
   // of bij rekenen dezelfde soort som met andere getallen. Liefst van een dag
   // die al geweest is, zodat er niets van later wordt weggegeven.
   function vergelijkbaar(v) {
-    const id = onderdeel.id;
+    const id = oid(v);
     if (!HERHAAL.has(id)) return null;
     const anders = Array.from({ length: MOCHI.dagen }, (_, d) => d).filter((d) => d !== v.bron.dag);
     const eerder = anders.filter((d) => d < dagNr);
@@ -568,7 +650,7 @@
     if (!kandidaten.length) return null;
     const [d, i] = kandidaten[Math.floor(Math.random() * kandidaten.length)];
     const nieuw = maakVragen(id, d)[i];
-    return nieuw ? { ...nieuw, label: `✏️ Oefenvraag · ${nieuw.label}`, oefen: true, bron: { dag: d, nr: i } } : null;
+    return nieuw ? { ...nieuw, o: id, label: `✏️ Oefenvraag · ${nieuw.label}`, oefen: true, bron: { dag: d, nr: i } } : null;
   }
 
   const telt = (i) => !vragen[i].oefen;   // oefenvragen tellen niet mee voor de score
@@ -749,15 +831,19 @@
     }
     const gegeven = v.vorm === 'mc' ? v.opties[keuze] : (v.vorm === 'komma' || v.vorm === 'tik') ? zinTekst(v, keuze) : keuze;
     antwoorden[vraagNr] = { goed, gegeven, juist: v.vorm === 'mc' ? v.opties[v.goed] : juist };
-    MochiReis.antwoord({ id: onderdeel.id, v, goed });
-    if (HERHAAL.has(onderdeel.id) && !v.oefen) {
-      if (!goed) onthoudFout(onderdeel.id, v.bron.dag, v.bron.nr);
-      else if (v.herhaling) vergeetFout(onderdeel.id, v.bron.dag, v.bron.nr);
+    const id = oid(v);
+    MochiReis.antwoord({ id, v, goed });
+    if (HERHAAL.has(id) && !v.oefen && !v.terugblik) {
+      if (!goed) onthoudFout(id, v.bron.dag, v.bron.nr);
+      else if (v.herhaling) vergeetFout(id, v.bron.dag, v.bron.nr);
     }
-    const label = typeof Niveaus !== 'undefined' ? Niveaus.van(onderdeel.id, v.bron.dag, v.bron.nr) : null;
+    // Voor de terugblik van morgen (ook als het bij de terugblik weer misging).
+    if (!goed && !v.oefen) onthoudMis(id, v.bron.dag, v.bron.nr, gegeven);
+    const label = typeof Niveaus !== 'undefined' ? Niveaus.van(id, v.bron.dag, v.bron.nr) : null;
     if (!v.oefen) Logboek.antwoord({
-      wie: 'mochi', onderdeel: onderdeel.id, titel: onderdeel.titel, sessie, dag: v.bron.dag, nr: v.bron.nr,
+      wie: 'mochi', onderdeel: id, titel: v.terugblik ? TERUGBLIK.titel : onderdeel.titel, sessie, dag: v.bron.dag, nr: v.bron.nr,
       ...(v.herhaling ? { herhaling: 1 } : {}),
+      ...(v.terugblik ? { terugblik: 1 } : {}),
       ...(v.basis ? { basis: 1 } : {}),
       ...(label ? { niveau: label.niveau, rk: label.domein } : {}),
       vraag: [v.label, v.zin || v.vraag].filter(Boolean).join(' · '),
@@ -1093,7 +1179,8 @@
   document.querySelectorAll('[data-m-start]').forEach((k) => k.addEventListener('click', () => toonStart()));
   $('#m-dag-start').addEventListener('click', () => {
     const volgende = volgendeOnderdeel(dagNr);
-    if (volgende) startOnderdeel(volgende);
+    if (eerstTerugblik(dagNr)) startOnderdeel(TERUGBLIK);
+    else if (volgende) startOnderdeel(volgende);
     else toonStart();
   });
   $('#m-reset').addEventListener('click', () => {

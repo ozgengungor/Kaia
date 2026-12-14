@@ -72,6 +72,14 @@
   .fouten .paar { display: flex; gap: 14px; flex-wrap: wrap; font-size: .92rem; }
   .fouten .paar s { text-decoration-color: var(--rood); }
   .leeg-bericht { color: var(--zacht); text-align: center; padding: 20px 0; }
+  .dag-knop { white-space: nowrap; }
+  .dag-knop[aria-expanded="true"] { background: var(--leeg); }
+  #dagen td.dag-rapport { white-space: normal; background: var(--bg); border-radius: 12px; padding: 4px 12px 10px; }
+  /* Op een smal scherm schuift de tabel; het rapport blijft in beeld. */
+  #dagen td.dag-rapport > div { position: sticky; left: 12px; max-width: calc(100vw - 100px); }
+  .rapport-kop { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 12px 0 2px; font-weight: 700; }
+  .rapport-kop span { font-weight: 400; color: var(--zacht); font-size: .85rem; }
+  .rapport-alles-goed { color: var(--groen); font-size: .9rem; margin: 2px 0 6px; }
   .inlog { max-width: 380px; margin: 12vh auto 0; text-align: center; }
   .inlog input { width: 100%; padding: 10px 14px; border-radius: 12px; border: 1.5px solid var(--rand); background: var(--kaart); margin: 14px 0 10px; text-align: center; font-size: 1.1rem; }
   .inlog .knop { padding: 9px 22px; font-weight: 700; background: var(--accent); color: var(--bg); border-color: var(--accent); }
@@ -214,6 +222,7 @@
   let info = { rol: 'ouder', kinderen: [] };   // wie is ingelogd, en welke kinderen
   let kindId = lees(KIND_ID);
   let roosterWeek = null;   // welke week van het Mochi-rooster open staat
+  const openDagen = new Set();   // bij "Per dag": van welke dagen het foutenrapport open staat
 
   /* ---------- Ophalen ---------- */
 
@@ -452,14 +461,52 @@
     if (!per.size) { $('#dagen').innerHTML = '<p class="leeg-bericht">Nog niets geoefend in deze periode.</p>'; return; }
     const rijen = [...per.entries()].sort((a, b) => b[0].localeCompare(a[0])).map(([d, l]) => {
       const a = l.filter((g) => g.soort === 'antwoord');
+      const f = a.filter((g) => g.punten < 1);
       const onderdelen = [...new Set(a.map((g) => naamVan(figuur, g.onderdeel)))].join(', ');
       const p = pct(punten(a), a.length);
+      const open = openDagen.has(d) && f.length > 0;
+      const knop = f.length
+        ? `<button type="button" class="klein-knop dag-knop" data-dag-fouten="${d}" aria-expanded="${open}">${open ? '▾' : '▸'} ${f.length} ${f.length === 1 ? 'fout' : 'fouten'}</button>`
+        : a.length ? '<span class="goed">geen 🎉</span>' : '–';
       return `<tr><td>${dagNaam(d)}</td><td>${a.length}</td>
         <td class="${a.length ? (p >= 80 ? 'goed' : p < 55 ? 'fout' : '') : ''}">${a.length ? `${p}%` : '–'}</td>
-        <td>${minuten(l)} min</td><td>${esc(onderdelen)}</td></tr>`;
+        <td>${knop}</td><td>${minuten(l)} min</td><td>${esc(onderdelen)}</td></tr>
+        ${open ? `<tr><td colspan="6" class="dag-rapport"><div>${dagRapport(a)}</div></td></tr>` : ''}`;
     });
-    $('#dagen').innerHTML = `<div class="rooster-wrap"><table><thead><tr><th>Dag</th><th>Vragen</th><th>Goed</th><th>Tijd</th><th>Onderdelen</th></tr></thead>
+    $('#dagen').innerHTML = `<p class="sub" style="margin-top:-.3rem">Tik op de fouten van een dag voor het rapport: per onderdeel wat er gevraagd werd, wat je kind antwoordde en wat goed was.</p>
+      <div class="rooster-wrap"><table><thead><tr><th>Dag</th><th>Vragen</th><th>Goed</th><th>Fouten</th><th>Tijd</th><th>Onderdelen</th></tr></thead>
       <tbody>${rijen.join('')}</tbody></table></div>`;
+  }
+
+  // Het foutenrapport van één dag: per onderdeel de score en wat er misging.
+  function dagRapport(antwoorden) {
+    const volgorde = Object.keys(ONDERDEEL_NAAM[figuur] || {});
+    const groepen = new Map();
+    antwoorden.forEach((g) => {
+      if (!groepen.has(g.onderdeel)) groepen.set(g.onderdeel, []);
+      groepen.get(g.onderdeel).push(g);
+    });
+    return [...groepen.entries()]
+      .sort((a, b) => volgorde.indexOf(a[0]) - volgorde.indexOf(b[0]))
+      .map(([id, lijst]) => {
+        const fout = lijst.filter((g) => g.punten < 1);
+        return `<div class="rapport-kop">${esc(naamVan(figuur, id))}<span>${lijst.length - fout.length} van ${lijst.length} goed</span></div>
+          ${fout.length ? `<ul class="fouten">${fout.map((g) => foutHtml(g, true)).join('')}</ul>` : '<p class="rapport-alles-goed">Alles goed ✓</p>'}`;
+      }).join('');
+  }
+
+  // Eén fout antwoord (voor "Wat ging er mis?" en het dagrapport).
+  function foutHtml(g, kort) {
+    const wanneer = kort ? new Date(g.t).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }) : tijd(g.t);
+    return `
+      <li>
+        <div class="wat">${kort ? '' : `${esc(naamVan(figuur, g.onderdeel))} · `}${esc(g.titel)}${g.dag !== undefined ? ` · dag ${g.dag + 1}` : ''} · ${wanneer}${g.punten > 0 ? ' · half goed' : ''}${g.herhaling ? ' · 🔁 herhaling' : ''}${g.basis ? ' · 🧱 basis' : ''}</div>
+        <div class="vraag">${esc(g.vraag)}</div>
+        <div class="paar">
+          <span>Antwoord: <s class="fout">${esc(g.antwoord || '(leeg)')}</s></span>
+          <span>Goed: <b class="goed">${esc(g.juist)}</b></span>
+        </div>
+      </li>`;
   }
 
   function tekenFouten(antwoorden) {
@@ -475,15 +522,7 @@
       $('#meer').hidden = true;
       return;
     }
-    $('#fouten').innerHTML = fouten.slice(0, foutenGetoond).map((g) => `
-      <li>
-        <div class="wat">${esc(naamVan(figuur, g.onderdeel))} · ${esc(g.titel)}${g.dag !== undefined ? ` · dag ${g.dag + 1}` : ''} · ${tijd(g.t)}${g.punten > 0 ? ' · half goed' : ''}${g.herhaling ? ' · 🔁 herhaling' : ''}${g.basis ? ' · 🧱 basis' : ''}</div>
-        <div class="vraag">${esc(g.vraag)}</div>
-        <div class="paar">
-          <span>Antwoord: <s class="fout">${esc(g.antwoord || '(leeg)')}</s></span>
-          <span>Goed: <b class="goed">${esc(g.juist)}</b></span>
-        </div>
-      </li>`).join('');
+    $('#fouten').innerHTML = fouten.slice(0, foutenGetoond).map((g) => foutHtml(g, false)).join('');
     $('#meer').hidden = fouten.length <= foutenGetoond;
   }
 
@@ -522,6 +561,13 @@
     teken();
   });
   $('#periode').addEventListener('change', teken);
+  $('#dagen').addEventListener('click', (e) => {
+    const knop = e.target.closest('[data-dag-fouten]');
+    if (!knop) return;
+    const d = knop.dataset.dagFouten;
+    if (openDagen.has(d)) openDagen.delete(d); else openDagen.add(d);
+    teken();
+  });
   $('#rooster').addEventListener('change', (e) => {
     if (e.target.id !== 'rooster-week') return;
     roosterWeek = Number(e.target.value);

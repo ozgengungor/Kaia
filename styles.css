@@ -1391,3 +1391,8 @@ body.groep-mochi .balk { background: rgba(242,247,242,.92); }
 @media (prefers-reduced-motion: reduce) {
   .sp-ingang.is-open .sp-ingang-emoji, .bb-mochi .panda, .sl-lamp, .ss-steen { animation: none; }
 }
+
+/* Mochi: foutjes van gisteren, bovenaan de dag */
+.m-terugblik { border-style: dashed; background: var(--oranje-licht, #fdeed8); }
+.m-terugblik.is-klaar { border-style: solid; }
+.m-terugblik-rij { margin-bottom: 4px; }

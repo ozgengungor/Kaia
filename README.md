@@ -297,6 +297,15 @@ gemarkeerd met 🔁. Goed bij de herhaling: klaar. Weer fout: dan komt hij later
 nog eens. Lezen herhaalt niet, want die vragen horen bij de tekst van die dag.
 De ouderpagina laat herhalingen in de foutenlijst zien, en het rooster per week.
 
+**🩹 Foutjes van gisteren.** Bovenaan elke dag staan de vragen die op de vorige
+oefendag fout gingen, bij alle onderdelen met vragen (ook lezen, met de tekst
+erbij), hooguit tien. Is er die dag nog niets gedaan, dan begint de grote knop
+hiermee. Het is een extra stap: hij telt niet mee voor "dag klaar", de
+herhalingen of de speeltuin, maar levert wel bamboe op. Wat er weer fout gaat,
+komt de dag erna opnieuw terug. Wat fout ging staat per plandag in
+`voortgang.mis`; voor dagen van vóór deze stap gebruikt Mochi de lijst met
+herhalingen.
+
 | # | Onderdeel | Boom-toets | Vorige uitslag | Tijd | Wat het kind doet |
 | --- | --- | --- | --- | --- | --- |
 | 1 | ⚡ Woordrij | Technisch lezen woorden | B | 2 min | Eén minuut zo veel mogelijk woorden hardop lezen (80 woorden, van kort naar lang). Daarna tikt het kind het laatste woord aan. |
@@ -506,7 +515,9 @@ was. Op **`/ouders`** ziet een ouder dat terug, maar alleen van de eigen kindere
 - per kind en per figuur: percentage goed, aantal goed/niet goed, geschatte
   oefentijd en dagen;
 - bij Mochi het rooster van twee weken met de uitslag per onderdeel per dag;
-- per onderdeel en per dag hoe het ging;
+- per onderdeel en per dag hoe het ging; bij **Per dag** klap je met de knop
+  "▸ 3 fouten" het rapport van die dag open: per onderdeel de score en elke
+  fout met de vraag, het antwoord van het kind en het goede antwoord;
 - **Wat ging er mis?**: elke fout met het antwoord van het kind en het goede antwoord.
 
 ### Gezinnen, kinderen en koppelen
