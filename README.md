@@ -519,6 +519,13 @@ was. Op **`/ouders`** ziet een ouder dat terug, maar alleen van de eigen kindere
   "▸ 3 fouten" het rapport van die dag open: per onderdeel de score en elke
   fout met de vraag, het antwoord van het kind en het goede antwoord;
 - **Wat ging er mis?**: elke fout met het antwoord van het kind en het goede antwoord.
+- **💡 Uitleg en hulp** (bij Mochi): onder elke fout klap je uit hoe je die vraag
+  oplost (de uitleg van de vraag), de regel erachter met voorbeelden en een
+  ezelsbruggetje (dezelfde regelkaart die het kind ziet), en **🤝 Zo help je**:
+  een tip voor ouders, met wat je kunt vragen en een oefeningetje voor thuis.
+  Bij lezen staan de keuzes en de tekst erbij. De stof is groot en laadt pas
+  bij de eerste keer uitklappen. De vraag wordt gezocht op dag en nummer, en
+  anders op de tekst van de vraag (ook voor de Werkwoordenjacht).
 
 ### Gezinnen, kinderen en koppelen
 
@@ -637,6 +644,7 @@ in `.env`. De API-sleutel heeft alleen de permissie *text-to-speech* nodig.
 | `werkplaats.js` | De logica van Knutselen: lessen, haakschema's, de teller en de voortgang. |
 | `mochi-niveaus.js` | Het referentieniveau van elke vraag van Mochi, met de descriptor uit het referentiekader. |
 | `mochi-uitleg.js` | De regelkaarten: uitleg, voorbeelden en ezelsbruggetjes die Mochi bij een fout laat zien. |
+| `ouder-hulp.js` | "Zo help je": per regelkaart een tip voor ouders (ouderpagina, bij 💡 Uitleg en hulp). |
 | `niveaus.js` | Zoekt het niveau van een vraag op (voor de app en de ouderpagina). |
 | `toetstraining.js` | De logica van de toetstraining: dagen, woordrij, stopwatch, vragen en voortgang. |
 | `mochi-reis.js` | Mochi's reis: de kaart naar de Toetstop, bamboe, de reeks, badges en de cadeautjes na elke dag. |

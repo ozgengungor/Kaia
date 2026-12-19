@@ -1698,12 +1698,16 @@ const MOCHI_PITTIG = {
 
 (() => {
   const P = MOCHI_PITTIG;
-  if (typeof MOCHI_SPELLING !== 'undefined' && !MOCHI_SPELLING.pittigErbij) {
+  // Ook later aan te roepen: de ouderpagina laadt MOCHI_SPELLING pas als er
+  // uitleg bij een fout gevraagd wordt (vóór mochi-zinnen.js en mochi-taal-3.js).
+  P.spellingErbij = () => {
+    if (typeof MOCHI_SPELLING === 'undefined' || MOCHI_SPELLING.pittigErbij) return;
     ['werkwoorden', 'woorden'].forEach((id) => P[id].forEach((items, i) => {
       MOCHI_SPELLING[id][P.vanaf + i].push(...items.map((v) => ({ ...v, pittig: true })));
     }));
     MOCHI_SPELLING.pittigErbij = true;
-  }
+  };
+  P.spellingErbij();
   if (typeof MOCHI_NIVEAUS !== 'undefined' && !MOCHI_NIVEAUS.pittigErbij) {
     ['werkwoorden', 'woorden'].forEach((id) => P.niveaus[id].forEach((labels, i) => {
       const dag = MOCHI_NIVEAUS[id][P.vanaf + i];

@@ -77,6 +77,18 @@
   #dagen td.dag-rapport { white-space: normal; background: var(--bg); border-radius: 12px; padding: 4px 12px 10px; }
   /* Op een smal scherm schuift de tabel; het rapport blijft in beeld. */
   #dagen td.dag-rapport > div { position: sticky; left: 12px; max-width: calc(100vw - 100px); }
+  .hulp-knop { margin-top: 6px; }
+  .hulp { margin-top: 8px; border-left: 4px solid var(--oranje); background: var(--oranje-licht); border-radius: 0 12px 12px 0; padding: 10px 14px; font-size: .93rem; }
+  .hulp h3 { font-family: 'Baloo 2', 'Nunito', sans-serif; font-size: 1rem; margin: 10px 0 2px; }
+  .hulp h3:first-child { margin-top: 0; }
+  .hulp p { margin: 2px 0 6px; }
+  .hulp ul { margin: 2px 0 6px; padding-left: 1.2rem; }
+  .hulp .opties-lijst { list-style: none; padding: 0; }
+  .fouten .hulp li { border-top: 0; padding: 1px 0; }
+  .hulp details { margin: 4px 0 8px; }
+  .hulp details summary { cursor: pointer; font-weight: 700; }
+  .hulp .leestekst { background: var(--kaart); border-radius: 10px; padding: 8px 12px; margin-top: 6px; max-height: 22rem; overflow: auto; }
+  .hulp .ouder-tip { background: var(--kaart); border-radius: 10px; padding: 8px 12px; margin-top: 8px; }
   .rapport-kop { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin: 12px 0 2px; font-weight: 700; }
   .rapport-kop span { font-weight: 400; color: var(--zacht); font-size: .85rem; }
   .rapport-alles-goed { color: var(--groen); font-size: .9rem; margin: 2px 0 6px; }
@@ -191,6 +203,7 @@
 <script src="mochi-pittig.js"></script>
 <script src="rekensommen.js"></script>
 <script src="niveaus.js"></script>
+<!-- De stof voor "Uitleg en hulp" (mochi-lezen.js, mochi-spelling.js, mochi-uitleg.js, ouder-hulp.js …) laadt pas als dat nodig is. -->
 <script>
 (() => {
   'use strict';
@@ -223,6 +236,7 @@
   let kindId = lees(KIND_ID);
   let roosterWeek = null;   // welke week van het Mochi-rooster open staat
   const openDagen = new Set();   // bij "Per dag": van welke dagen het foutenrapport open staat
+  const openHulp = new Set();    // bij welke fouten de uitleg open staat (op id)
 
   /* ---------- Ophalen ---------- */
 
@@ -506,7 +520,126 @@
           <span>Antwoord: <s class="fout">${esc(g.antwoord || '(leeg)')}</s></span>
           <span>Goed: <b class="goed">${esc(g.juist)}</b></span>
         </div>
+        ${g.wie === 'mochi' && HULP_BIJ.has(g.onderdeel) ? `<button type="button" class="klein-knop hulp-knop" data-hulp="${esc(g.id)}" aria-expanded="${openHulp.has(g.id)}">${openHulp.has(g.id) ? '▾ Uitleg verbergen' : '💡 Uitleg en hulp'}</button>
+        ${openHulp.has(g.id) ? hulpHtml(g) : ''}` : ''}
       </li>`;
+  }
+
+  /* ---------- Uitleg bij een fout (alleen Mochi) ---------- */
+  // De stof (vragen, uitleg, regelkaarten en de tips voor ouders) is groot;
+  // die laden we pas als iemand voor het eerst op "Uitleg en hulp" tikt.
+
+  const HULP_BIJ = new Set(['werkwoorden', 'woorden', 'zinnen', 'rekenen', 'tekst', 'kort', 'werkwoordspel']);
+  const STOF = ['mochi-lezen.js', 'mochi-lezen-2.js', 'mochi-lezen-3.js', 'mochi-spelling.js', 'mochi-spelling-2.js',
+    'pittig', 'mochi-zinnen.js', 'mochi-taal-3.js', 'mochi-uitleg.js', 'ouder-hulp.js'];
+  let stofGeladen = null;   // een Promise
+  let stofFout = '';
+  const stofKlaar = () => typeof MOCHI_OUDERHULP !== 'undefined';
+
+  function laadStof() {
+    if (!stofGeladen) {
+      stofGeladen = STOF.reduce((klaar, bestand) => klaar.then(() => {
+        if (bestand === 'pittig') { MOCHI_PITTIG.spellingErbij(); return null; }
+        return new Promise((ja, nee) => {
+          const el = document.createElement('script');
+          el.src = bestand;
+          el.onload = ja;
+          el.onerror = () => nee(new Error(`${bestand} laadde niet`));
+          document.head.appendChild(el);
+        });
+      }), Promise.resolve()).catch((e) => { stofGeladen = null; throw e; });
+    }
+    return stofGeladen;
+  }
+
+  // Wat de app als vraagtekst in het logboek zette (zie kijkNa in toetstraining.js).
+  function vraagTekst(o, v) {
+    if (o === 'zinnen') {
+      if (v.vorm === 'welke') return 'Welke zin is goed?';
+      if (v.vorm === 'kies') return v.zin;
+      if (v.vorm === 'komma') return 'Tik tussen de woorden waar een komma hoort.';
+      return v.vraag;
+    }
+    return o === 'tekst' || o === 'kort' || o === 'rekenen' ? v.vraag : v.zin;
+  }
+
+  // De vragen van één dag, zoals de app ze nummert.
+  function vragenVan(o, d) {
+    if (o === 'tekst') return (MOCHI_LEZEN[d] && MOCHI_LEZEN[d].hardop.vragen.map((v) => ({ ...v, lade: MOCHI_LEZEN[d].hardop }))) || [];
+    if (o === 'kort') return (MOCHI_LEZEN[d] && MOCHI_LEZEN[d].kort.flatMap((t) => t.vragen.map((v) => ({ ...v, kort: t })))) || [];
+    if (o === 'rekenen') return Rekensommen.vanDag(d);
+    return (MOCHI_SPELLING[o] && MOCHI_SPELLING[o][d]) || [];
+  }
+
+  // De vraag bij een fout: eerst op dag en nummer, en anders op de tekst van
+  // de vraag (de stof is soms aangepast, en de Werkwoordenjacht heeft geen dag).
+  const gevonden = new Map();
+  function zoekVraag(g) {
+    if (gevonden.has(g.id)) return gevonden.get(g.id);
+    const o = g.onderdeel === 'werkwoordspel' ? 'werkwoorden' : g.onderdeel;
+    const past = (v) => { const t = vraagTekst(o, v); return Boolean(t) && String(g.vraag || '').endsWith(t); };
+    let uit = null;
+    const dag = g.dag === undefined ? null : Number(g.dag);
+    const nr = g.nr === undefined ? null : Number(g.nr);
+    if (dag !== null && nr !== null && g.onderdeel !== 'werkwoordspel') {
+      const v = vragenVan(o, dag)[nr];
+      if (v && past(v)) uit = { o, v, dag, nr };
+    }
+    if (!uit) {
+      // Zoeken op de tekst: eerst die dag, dan alle dagen. Alleen bij één treffer.
+      const dagen = Array.from({ length: MOCHI.dagen }, (_, d) => d);
+      for (const reeks of dag !== null ? [[dag], dagen] : [dagen]) {
+        const treffers = [];
+        reeks.forEach((d) => vragenVan(o, d).forEach((v, n) => { if (past(v)) treffers.push({ o, v, dag: d, nr: n }); }));
+        const uniek = new Set(treffers.map((t) => vraagTekst(o, t.v) + (t.v.goed ?? '')));
+        if (treffers.length && uniek.size === 1) { uit = treffers[0]; break; }
+      }
+    }
+    gevonden.set(g.id, uit);
+    return uit;
+  }
+
+  function kaartVoor({ o, v, dag, nr }) {
+    if (o === 'werkwoorden' || o === 'woorden' || o === 'zinnen') return { soort: o, sleutel: v.soort };
+    if (o === 'rekenen') {
+      const label = typeof Niveaus !== 'undefined' ? Niveaus.van('rekenen', dag, nr) : null;
+      if (!label) return null;
+      return { soort: 'rekenen', sleutel: label.laag === 'weten_waarom' ? 'waarom' : MOCHI_REKENKAART_BIJ[label.sub] };
+    }
+    const naam = v.vaardigheid || '';
+    const bij = MOCHI_LEESKAART_BIJ.find(([patroon]) => patroon.test(naam));
+    return bij ? { soort: 'lezen', sleutel: bij[1] } : null;
+  }
+
+  const alineas = (lijst) => lijst.map((a) => `<p>${esc(a).replace(/\n/g, '<br>')}</p>`).join('');
+
+  function hulpHtml(g) {
+    if (stofFout) return `<div class="hulp"><p>De uitleg kon niet geladen worden (${esc(stofFout)}). Probeer het nog eens.</p></div>`;
+    if (!stofKlaar()) return '<div class="hulp"><p>Uitleg laden…</p></div>';
+    const vraag = zoekVraag(g);
+    if (!vraag) return '<div class="hulp"><p>Bij deze vraag vond ik de uitleg niet terug (de vraag is misschien later aangepast).</p></div>';
+    const { o, v } = vraag;
+    const k = kaartVoor(vraag);
+    const kaart = k && MOCHI_REGELS[k.soort] && MOCHI_REGELS[k.soort][k.sleutel];
+    const tip = k && MOCHI_OUDERHULP[k.soort] && MOCHI_OUDERHULP[k.soort][k.sleutel];
+    const lijst = (items) => `<ul>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+    let deel = '';
+    // Bij lezen: de keuzes en de tekst, zodat je samen terug kunt kijken.
+    if (o === 'tekst' || o === 'kort') {
+      deel += `<h3>De keuzes</h3><ul class="opties-lijst">${v.opties.map((x, i) => `<li>${i === v.goed ? '✅' : x === g.antwoord ? '❌' : '◻️'} ${esc(x)}</li>`).join('')}</ul>`;
+      if (v.lade) deel += `<details><summary>📄 De tekst: ${esc(v.lade.titel)}</summary><div class="leestekst">${alineas(v.lade.alineas)}</div></details>`;
+      if (v.kort) deel += `<details><summary>📰 De tekst: ${esc(v.kort.titel)}</summary><div class="leestekst">${alineas(v.kort.tekst)}</div></details>`;
+    }
+    if (v.cue) deel += `<p class="sub">Werkwoord: <b>${esc(v.cue)}</b></p>`;
+    return `<div class="hulp">
+      ${deel}
+      ${v.uitleg ? `<h3>Zo los je deze op</h3><p>${esc(v.uitleg)}</p>` : ''}
+      ${kaart ? `<h3>📘 De regel: ${esc(kaart.titel)}</h3><p>${esc(kaart.regel)}</p>
+        ${kaart.stappen ? lijst(kaart.stappen) : ''}
+        ${kaart.voorbeelden ? `<p><b>Voorbeelden</b></p>${lijst(kaart.voorbeelden)}` : ''}
+        ${kaart.truc ? `<p>💡 <b>Ezelsbruggetje:</b> ${esc(kaart.truc)}</p>` : ''}` : ''}
+      ${tip ? `<div class="ouder-tip"><h3>🤝 Zo help je</h3><p>${esc(tip)}</p></div>` : ''}
+    </div>`;
   }
 
   function tekenFouten(antwoorden) {
@@ -561,6 +694,16 @@
     teken();
   });
   $('#periode').addEventListener('change', teken);
+  document.addEventListener('click', async (e) => {
+    const knop = e.target.closest('[data-hulp]');
+    if (!knop) return;
+    const id = knop.dataset.hulp;
+    if (openHulp.has(id)) { openHulp.delete(id); teken(); return; }
+    openHulp.add(id);
+    teken();
+    try { await laadStof(); stofFout = ''; } catch (fout) { stofFout = fout.message; }
+    teken();
+  });
   $('#dagen').addEventListener('click', (e) => {
     const knop = e.target.closest('[data-dag-fouten]');
     if (!knop) return;
