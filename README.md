@@ -527,6 +527,32 @@ was. Op **`/ouders`** ziet een ouder dat terug, maar alleen van de eigen kindere
   bij de eerste keer uitklappen. De vraag wordt gezocht op dag en nummer, en
   anders op de tekst van de vraag (ook voor de Werkwoordenjacht).
 
+### Foutenanalyse (`/analyse`)
+
+Met de knop **🔎 Foutenanalyse** op de ouderpagina (of via `/analyse`) zoek je
+patronen in alle antwoorden bij Mochi. Alles wordt in de browser uitgerekend
+(`foutenanalyse.js`); er gaat niets naar buiten. De pagina laat zien:
+
+- **Wat valt op**: de belangrijkste patronen (hooguit acht), met voorbeelden en
+  de regelkaart plus de tip voor ouders. Een onderwerp valt op bij minstens 6
+  vragen, minstens 30% fout en duidelijk meer dan gemiddeld.
+- **Per onderwerp**: het foutpercentage per regelkaart of leesvaardigheid, met
+  ↓/↑ als de laatste 7 dagen beter of slechter gaan dan daarvoor.
+- **Soorten fouten**: het foute antwoord naast het goede. Werkwoorden: t vergeten,
+  t te veel, d/t verwisseld, dd/tt, -de/-te, sterk werkwoord als zwak. Spelling:
+  ei/ij, au/ou, g/ch, dubbele letters, klinkers, -tie, -ig/-lijk/-isch,
+  tussen-n/-s, hoofdletters en tekens. Rekenen: komma of eenheid verschoven,
+  net ernaast, plus/min.
+- **Wanneer gaat er meer mis?**: snel geantwoord tegenover rustig, begin of eind
+  van een onderdeel, tijdstip, niveau van de vraag (1F of 2F/1S), herhalingen.
+- **Vragen die vaker fout gingen**.
+- **Sinds de vorige analyse**: elke analyse wordt per kind en per dag onthouden
+  (in deze browser). Druk na een paar dagen op **🔄 Opnieuw analyseren**: dan zie
+  je per onderwerp het foutpercentage van vóór en ná de vorige analyse.
+
+Het terugvinden van een vraag in de stof gebeurt in `mochi-zoek.js`; dat
+gebruikt de ouderpagina ook voor 💡 Uitleg en hulp.
+
 ### Gezinnen, kinderen en koppelen
 
 1. **De beheerder** logt op `/ouders` in met gebruikersnaam `beheer` en de
@@ -644,6 +670,9 @@ in `.env`. De API-sleutel heeft alleen de permissie *text-to-speech* nodig.
 | `werkplaats.js` | De logica van Knutselen: lessen, haakschema's, de teller en de voortgang. |
 | `mochi-niveaus.js` | Het referentieniveau van elke vraag van Mochi, met de descriptor uit het referentiekader. |
 | `mochi-uitleg.js` | De regelkaarten: uitleg, voorbeelden en ezelsbruggetjes die Mochi bij een fout laat zien. |
+| `analyse.html` | De foutenanalyse voor ouders (`/analyse`). |
+| `foutenanalyse.js` | Het rekenwerk van de foutenanalyse: onderwerpen, soorten fouten, omstandigheden, vergelijking met eerder. |
+| `mochi-zoek.js` | Een antwoord uit het logboek terugvinden in de stof (vraag, uitleg, regelkaart). |
 | `ouder-hulp.js` | "Zo help je": per regelkaart een tip voor ouders (ouderpagina, bij 💡 Uitleg en hulp). |
 | `niveaus.js` | Zoekt het niveau van een vraag op (voor de app en de ouderpagina). |
 | `toetstraining.js` | De logica van de toetstraining: dagen, woordrij, stopwatch, vragen en voortgang. |

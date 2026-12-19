@@ -393,6 +393,7 @@ const server = http.createServer((req, res) => {
 
   if (urlPath.startsWith('/api/')) { api(req, res, urlPath); return; }
   if (urlPath === '/ouders' || urlPath === '/ouders/') urlPath = '/ouders.html';
+  if (urlPath === '/analyse' || urlPath === '/analyse/') urlPath = '/analyse.html';
   if (urlPath.endsWith('/')) urlPath += 'index.html';
 
   // Voorkom dat er buiten de projectmap gelezen wordt, en houd verborgen

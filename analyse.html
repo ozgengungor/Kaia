@@ -1,0 +1,364 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Foutenanalyse · Lezen met Kaia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fdf5e8; --kaart: #fffdf8; --inkt: #3d3128; --zacht: #6d5c4d; --rand: #e6d7bf;
+    --groen: #2f9e6e; --groen-licht: #dff3e8; --oranje: #e08a22; --oranje-licht: #fdeed8;
+    --rood: #d9534f; --rood-licht: #fbe3e2; --accent: #3d3128; --leeg: #f3ead9;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1f1a16; --kaart: #2a241f; --inkt: #f3e9dc; --zacht: #bfae9b; --rand: #40372f;
+      --groen: #5cc795; --groen-licht: #1f3a2d; --oranje: #f0a64b; --oranje-licht: #3d2f1c;
+      --rood: #ef7c78; --rood-licht: #432523; --accent: #f3e9dc; --leeg: #332c26;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--inkt); font: 16px/1.5 'Nunito', system-ui, sans-serif; }
+  h1, h2, h3 { font-family: 'Baloo 2', 'Nunito', system-ui, sans-serif; line-height: 1.15; margin: 0; }
+  h1 { font-size: 1.7rem; }
+  h2 { font-size: 1.25rem; margin-bottom: .5rem; }
+  h3 { font-size: 1.05rem; margin: 0 0 4px; }
+  main { max-width: 900px; margin: 0 auto; padding: 20px 16px 60px; }
+  header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+  .sub { color: var(--zacht); font-size: .9rem; margin: 2px 0; }
+  button, select { font: inherit; color: inherit; }
+  .knop { background: var(--kaart); border: 1.5px solid var(--rand); border-radius: 999px; padding: 6px 14px; cursor: pointer; text-decoration: none; color: inherit; display: inline-block; }
+  .knop:hover { border-color: var(--zacht); }
+  .knop.hoofd { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 700; }
+  .knop:disabled { opacity: .6; cursor: wait; }
+  .balk { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .tab { background: var(--kaart); border: 1.5px solid var(--rand); border-radius: 999px; padding: 5px 13px; cursor: pointer; font-weight: 700; }
+  .tab[aria-pressed="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+  select { background: var(--kaart); border: 1.5px solid var(--rand); border-radius: 10px; padding: 5px 10px; }
+  .kaart { background: var(--kaart); border: 1.5px solid var(--rand); border-radius: 16px; padding: 16px; margin-bottom: 16px; }
+  .cijfers { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+  .cijfer { background: var(--kaart); border: 1.5px solid var(--rand); border-radius: 16px; padding: 12px 14px; }
+  .cijfer b { display: block; font-family: 'Baloo 2', sans-serif; font-size: 1.6rem; line-height: 1.1; }
+  .cijfer span { color: var(--zacht); font-size: .85rem; }
+  .goed { color: var(--groen); } .fout { color: var(--rood); }
+  .inzicht { border-left: 5px solid var(--oranje); background: var(--kaart); border-radius: 0 14px 14px 0; padding: 12px 14px; margin: 10px 0; border-top: 1.5px solid var(--rand); border-right: 1.5px solid var(--rand); border-bottom: 1.5px solid var(--rand); }
+  .inzicht.omstandigheid { border-left-color: #6b8fd6; }
+  .inzicht.hardnekkig { border-left-color: var(--rood); }
+  .inzicht .nr { display: inline-block; min-width: 1.6em; font-weight: 700; color: var(--zacht); }
+  .inzicht p { margin: 4px 0; }
+  .voorbeelden { list-style: none; margin: 6px 0 4px; padding: 0; font-size: .9rem; }
+  .voorbeelden li { padding: 4px 0; border-top: 1px dashed var(--rand); }
+  .voorbeelden s { text-decoration-color: var(--rood); color: var(--rood); }
+  .voorbeelden b { color: var(--groen); }
+  details.hulp { margin-top: 6px; }
+  details.hulp summary { cursor: pointer; font-weight: 700; font-size: .92rem; }
+  .hulp-in { background: var(--oranje-licht); border-radius: 12px; padding: 10px 14px; margin-top: 6px; font-size: .92rem; }
+  .hulp-in p { margin: 2px 0 6px; } .hulp-in ul { margin: 2px 0 6px; padding-left: 1.2rem; }
+  .hulp-in .tip { background: var(--kaart); border-radius: 10px; padding: 8px 12px; margin-top: 8px; }
+  .staaf { display: grid; grid-template-columns: minmax(9rem, 15rem) 1fr 7.5rem; gap: 10px; align-items: center; margin: 6px 0; font-size: .92rem; }
+  .staaf .spoor { height: 12px; background: var(--leeg); border-radius: 99px; overflow: hidden; }
+  .staaf .vul { display: block; height: 100%; border-radius: 99px; background: var(--groen); }
+  .staaf .vul.midden { background: var(--oranje); } .staaf .vul.laag { background: var(--rood); } .staaf .vul.neutraal { background: #6b8fd6; }
+  .staaf .getal { text-align: right; color: var(--zacht); white-space: nowrap; }
+  .staaf .naam small { color: var(--zacht); }
+  .vak-kop { margin: 14px 0 2px; font-weight: 700; }
+  .vak-kop:first-child { margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; font-size: .9rem; }
+  th, td { padding: 6px; text-align: left; border-bottom: 1px solid var(--rand); vertical-align: top; }
+  th { color: var(--zacht); font-size: .8rem; }
+  .pijl-beter { color: var(--groen); font-weight: 700; } .pijl-slechter { color: var(--rood); font-weight: 700; }
+  .rooster-wrap { overflow-x: auto; }
+  .leeg-bericht { color: var(--zacht); text-align: center; padding: 16px 0; }
+  .twee { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .uitleg-methode { font-size: .88rem; color: var(--zacht); }
+  .uitleg-methode li { margin: 3px 0; }
+  @media (max-width: 640px) {
+    .twee { grid-template-columns: 1fr; }
+    .staaf { grid-template-columns: 8rem 1fr 5.8rem; font-size: .85rem; }
+    .cijfers { grid-template-columns: repeat(2, 1fr); }
+  }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>🔎 Foutenanalyse</h1>
+      <p class="sub" id="stand">Bezig met laden…</p>
+    </div>
+    <div class="balk" style="margin:0">
+      <button class="knop hoofd" id="opnieuw" type="button">🔄 Opnieuw analyseren</button>
+      <a class="knop" href="/ouders">← Overzicht</a>
+    </div>
+  </header>
+  <div id="geen-toegang" class="kaart" hidden>
+    <p>Log eerst in op de <a href="/ouders">ouderpagina</a>; daarna kun je hier de analyse bekijken.</p>
+  </div>
+  <div id="inhoud" hidden>
+    <div class="tabs" id="kinderen"></div>
+    <div class="balk">
+      <label for="periode" class="sub">Periode</label>
+      <select id="periode">
+        <option value="0" selected>Alles</option>
+        <option value="30">Laatste 30 dagen</option>
+        <option value="14">Laatste 14 dagen</option>
+      </select>
+      <span class="sub">Alleen de toetstraining met Mochi.</span>
+    </div>
+    <div id="uitslag"></div>
+  </div>
+</main>
+
+<script src="mochi.js"></script>
+<script src="mochi-niveaus.js"></script>
+<script src="mochi-pittig.js"></script>
+<script src="rekensommen.js"></script>
+<script src="niveaus.js"></script>
+<script src="mochi-zoek.js"></script>
+<script src="foutenanalyse.js"></script>
+<script>
+(() => {
+  'use strict';
+
+  const TOKEN = 'lezen-met-kaia:ouders:token';
+  const KIND_ID = 'lezen-met-kaia:ouders:kind';
+  const RUNS = 'lezen-met-kaia:analyse:v1';   // { kindId: [{ t, n, fout }] }, één per dag
+  const LOS = '__los';
+  const $ = (s) => document.querySelector(s);
+  const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const lees = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const schrijf = (k, w) => { try { localStorage.setItem(k, w); } catch (e) { /* geen opslag */ } };
+  const { pct } = FoutenAnalyse;
+  const datum = (t) => new Date(t).toLocaleDateString('nl-NL', { weekday: 'short', day: 'numeric', month: 'short' });
+
+  let data = null;          // { kinderen, gebeurtenissen }
+  let kindId = lees(KIND_ID);
+
+  /* ---------- Ophalen ---------- */
+
+  async function haal() {
+    const r = await fetch('/api/log', { cache: 'no-store', headers: { Authorization: `Bearer ${lees(TOKEN) || ''}` } });
+    const json = await r.json().catch(() => ({}));
+    if (!r.ok) { const f = new Error(json.fout || `De server gaf fout ${r.status}.`); f.status = r.status; throw f; }
+    // Per sessie + vraag telt alleen het laatste antwoord (zoals op de ouderpagina).
+    const per = new Map();
+    (json.gebeurtenissen || []).sort((a, b) => a.t.localeCompare(b.t)).forEach((g) => {
+      per.set(g.soort === 'antwoord' ? `a:${g.sessie}:${g.onderdeel}:${g.dag ?? ''}:${g.nr}` : `k:${g.sessie}:${g.id}`, g);
+    });
+    return { ...json, gebeurtenissen: [...per.values()].sort((a, b) => a.t.localeCompare(b.t)) };
+  }
+
+  // Het onderwerp (de regelkaart) van een antwoord.
+  const infoCache = new Map();
+  function info(g) {
+    if (infoCache.has(g.id)) return infoCache.get(g.id);
+    let uit = null;
+    const vraag = MochiZoek.zoekVraag(g);
+    const k = vraag && MochiZoek.kaartVoor(vraag);
+    if (k && k.sleutel) {
+      const kaart = MOCHI_REGELS[k.soort] && MOCHI_REGELS[k.soort][k.sleutel];
+      uit = { vak: k.soort, sleutel: k.sleutel, titel: kaart ? kaart.titel : k.sleutel, soort: vraag.v.soort };
+    }
+    infoCache.set(g.id, uit);
+    return uit;
+  }
+
+  /* ---------- Vorige analyses ---------- */
+
+  function runs() { try { return JSON.parse(lees(RUNS)) || {}; } catch (e) { return {}; } }
+  function vandaag() { return new Date().toISOString().slice(0, 10); }
+  // De laatste analyse van vóór vandaag: daarmee vergelijken we.
+  function vorige() {
+    const lijst = (runs()[kindId] || []).filter((r) => r.t.slice(0, 10) < vandaag());
+    return lijst[lijst.length - 1] || null;
+  }
+  function bewaarRun(totaal) {
+    const alle = runs();
+    const lijst = (alle[kindId] || []).filter((r) => r.t.slice(0, 10) !== vandaag());
+    lijst.push({ t: new Date().toISOString(), n: totaal.n, fout: totaal.fout });
+    alle[kindId] = lijst.slice(-20);
+    schrijf(RUNS, JSON.stringify(alle));
+  }
+
+  /* ---------- Tekenen ---------- */
+
+  const kleur = (p) => (p >= 45 ? 'laag' : p >= 25 ? 'midden' : '');
+  const lijstje = (items) => `<ul>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
+
+  function hulpHtml(k) {
+    if (!k) return '';
+    const kaart = MOCHI_REGELS[k.soort] && MOCHI_REGELS[k.soort][k.sleutel];
+    const tip = MOCHI_OUDERHULP[k.soort] && MOCHI_OUDERHULP[k.soort][k.sleutel];
+    if (!kaart && !tip) return '';
+    return `<details class="hulp"><summary>📘 De regel en 🤝 zo help je</summary><div class="hulp-in">
+      ${kaart ? `<h3>${esc(kaart.titel)}</h3><p>${esc(kaart.regel)}</p>${kaart.stappen ? lijstje(kaart.stappen) : ''}
+        ${kaart.voorbeelden ? `<p><b>Voorbeelden</b></p>${lijstje(kaart.voorbeelden)}` : ''}
+        ${kaart.truc ? `<p>💡 <b>Ezelsbruggetje:</b> ${esc(kaart.truc)}</p>` : ''}` : ''}
+      ${tip ? `<div class="tip"><b>🤝 Zo help je</b><p>${esc(tip)}</p></div>` : ''}
+    </div></details>`;
+  }
+
+  const kern = (g) => String(g.vraag || '').split(' · ').pop();
+  const voorbeeldHtml = (lijst) => (lijst && lijst.length ? `<ul class="voorbeelden">${lijst.map((g) =>
+    `<li>${esc(kern(g))}<br><s>${esc(g.antwoord || '(leeg)')}</s> → <b>${esc(g.juist)}</b> <span class="sub">· ${datum(g.t)}</span></li>`).join('')}</ul>` : '');
+
+  function staaf(naam, fout, n, extra = '', soort) {
+    const p = pct(fout, n);
+    return `<div class="staaf"><span class="naam">${naam}</span><span class="spoor"><span class="vul ${soort || kleur(p)}" style="width:${Math.max(p, 2)}%"></span></span><span class="getal">${p}% fout · ${fout}/${n}${extra}</span></div>`;
+  }
+
+  function teken(alleGebeurtenissen) {
+    const vanKind = alleGebeurtenissen.filter((g) => (kindId === LOS ? !g.kind : g.kind === kindId) && g.wie === 'mochi');
+    const dagen = Number($('#periode').value);
+    const grens = dagen ? Date.now() - dagen * 86400000 : 0;
+    const inPeriode = vanKind.filter((g) => Date.parse(g.t) >= grens);
+    const a = FoutenAnalyse.analyseer(inPeriode, { info });
+    const doel = $('#uitslag');
+    if (!a.totaal.n) { doel.innerHTML = '<div class="kaart leeg-bericht">Nog geen antwoorden bij Mochi in deze periode.</div>'; return a; }
+
+    const stukken = [];
+    stukken.push(`<div class="cijfers">
+      <div class="cijfer"><b>${a.totaal.n}</b><span>antwoorden geanalyseerd</span></div>
+      <div class="cijfer"><b class="fout">${a.totaal.fout}</b><span>fout (${a.gemiddeld}%)</span></div>
+      <div class="cijfer"><b>${a.dagen}</b><span>dagen, ${datum(a.van)} – ${datum(a.tot)}</span></div>
+      <div class="cijfer"><b>${a.inzichten.length}</b><span>${a.inzichten.length === 1 ? 'patroon gevonden' : 'patronen gevonden'}</span></div>
+    </div>`);
+
+    // Sinds de vorige analyse.
+    const v = vorige();
+    if (v) {
+      const s = FoutenAnalyse.sinds(vanKind, { info, tijd: v.t });
+      const pv = pct(s.voor.fout, s.voor.n);
+      const pn = pct(s.na.fout, s.na.n);
+      stukken.push(`<div class="kaart"><h2>Sinds de vorige analyse (${datum(v.t)})</h2>
+        ${s.na.n ? `<p>${s.na.n} nieuwe antwoorden, waarvan <b>${pn}%</b> fout. Daarvóór was dat ${pv}%:
+          ${pn <= pv - 5 ? '<span class="pijl-beter">↓ beter</span>' : pn >= pv + 5 ? '<span class="pijl-slechter">↑ meer fouten</span>' : 'ongeveer gelijk'}.</p>
+        ${s.onderwerpen.length ? `<div class="rooster-wrap"><table><thead><tr><th>Onderwerp</th><th>Toen</th><th>Nu</th><th></th></tr></thead><tbody>
+          ${s.onderwerpen.map((o) => `<tr><td>${esc(o.vakNaam)}: ${esc(o.titel)}</td><td>${o.toen}% <span class="sub">(${o.voor.n})</span></td><td>${o.nu}% <span class="sub">(${o.na.n})</span></td>
+            <td>${o.nu <= o.toen - 10 ? '<span class="pijl-beter">↓ beter</span>' : o.nu >= o.toen + 10 ? '<span class="pijl-slechter">↑ slechter</span>' : '–'}</td></tr>`).join('')}
+        </tbody></table></div><p class="sub">Alleen onderwerpen met minstens 3 vragen ervoor én erna.</p>` : '<p class="sub">Nog te weinig nieuwe vragen per onderwerp om te vergelijken.</p>'}`
+        : '<p>Er zijn sinds die analyse nog geen nieuwe antwoorden. Kom over een paar dagen terug en druk op 🔄 Opnieuw analyseren.</p>'}
+      </div>`);
+    }
+
+    // De belangrijkste patronen.
+    stukken.push(`<div class="kaart"><h2>Wat valt op</h2>
+      ${a.inzichten.length ? a.inzichten.map((z, i) => `<div class="inzicht ${z.soort}">
+        <h3><span class="nr">${i + 1}.</span>${esc(z.kop)}</h3><p>${esc(z.tekst)}</p>
+        ${voorbeeldHtml(z.voorbeelden)}${hulpHtml(z.kaart)}</div>`).join('')
+      : `<p>Er springt nog niets uit${a.totaal.n < 60 ? ': er zijn nog weinig antwoorden. Kom terug als er meer geoefend is' : '. De fouten zijn mooi verspreid over de onderwerpen'}.</p>`}
+      ${a.vooruit.length ? `<div class="inzicht" style="border-left-color:var(--groen)"><h3>🌱 Vooruitgang</h3>
+        <p>De laatste week gaat dit duidelijk beter dan daarvoor:</p><ul>${a.vooruit.map((o) =>
+          `<li>${esc(o.vakNaam)}: ${esc(o.titel)}: van ${o.toen}% naar ${o.nu}% fout</li>`).join('')}</ul></div>` : ''}
+    </div>`);
+
+    // Per onderwerp, gegroepeerd per vak.
+    const perVak = new Map();
+    a.onderwerpen.forEach((o) => { if (!perVak.has(o.vakNaam)) perVak.set(o.vakNaam, []); perVak.get(o.vakNaam).push(o); });
+    stukken.push(`<div class="kaart"><h2>Per onderwerp</h2>
+      <p class="sub">Hoeveel er fout ging per regel of vaardigheid. Rood: 45% of meer, oranje: 25% of meer. Onder de 5 vragen zegt een percentage nog weinig.</p>
+      ${[...perVak.entries()].map(([vak, lijst]) => `<p class="vak-kop">${esc(vak)}</p>${lijst.map((o) => {
+        const trend = o.recent.n >= 3 && o.eerder.n >= 3 ? pct(o.recent.fout, o.recent.n) - pct(o.eerder.fout, o.eerder.n) : null;
+        const pijl = trend === null ? '' : trend <= -10 ? ' <span class="pijl-beter">↓</span>' : trend >= 10 ? ' <span class="pijl-slechter">↑</span>' : '';
+        return staaf(`${esc(o.titel)}${o.n < 5 ? ' <small>(weinig)</small>' : ''}`, o.fout, o.n, pijl);
+      }).join('')}`).join('')}
+      <p class="sub">↓ / ↑: de laatste 7 dagen beter of slechter dan daarvoor.</p>
+    </div>`);
+
+    // Soorten fouten.
+    const soortBlok = (titel, lijst, totaal, uitleg) => (totaal ? `<div class="kaart"><h2>${titel}</h2><p class="sub">${uitleg} (${totaal} fouten)</p>
+      ${lijst.map((t) => `<div class="staaf"><span class="naam">${esc(t.titel)}</span><span class="spoor"><span class="vul neutraal" style="width:${Math.max(2, pct(t.aantal, totaal))}%"></span></span><span class="getal">${t.aantal}× · ${pct(t.aantal, totaal)}%</span></div>`).join('')}
+    </div>` : '');
+    stukken.push(soortBlok('✍️ Wat gaat er mis bij werkwoorden?', a.werkwoorden, a.werkwoordenTotaal, 'Het antwoord van je kind vergeleken met het goede antwoord'));
+    stukken.push(soortBlok('🔤 Wat gaat er mis bij spelling?', a.spelling, a.spellingTotaal, 'Het gekozen woord vergeleken met het goede woord'));
+    stukken.push(soortBlok('🧮 Wat gaat er mis bij rekenen?', a.rekenen, a.rekenenTotaal, 'Het getal van je kind vergeleken met het goede antwoord'));
+
+    // Omstandigheden.
+    const { haast, moe, dagdeel, niveau } = a.omstandigheden;
+    const omst = [];
+    if (haast.snel.n >= 5 && haast.rustig.n >= 5) omst.push(`<p class="vak-kop">Snel of rustig geantwoord</p>
+      ${staaf('Veel sneller dan normaal', haast.snel.fout, haast.snel.n)}${staaf('In een gewoon tempo', haast.rustig.fout, haast.rustig.n)}`);
+    if (moe.begin.n >= 10) omst.push(`<p class="vak-kop">Begin of eind van een onderdeel</p>
+      ${staaf('Eerste helft', moe.begin.fout, moe.begin.n)}${staaf('Tweede helft', moe.eind.fout, moe.eind.n)}`);
+    if (dagdeel.length) omst.push(`<p class="vak-kop">Tijdstip</p>${dagdeel.map((d) => staaf(esc(d.naam), d.fout, d.n)).join('')}`);
+    if (niveau.laag.n && niveau.hoog.n) omst.push(`<p class="vak-kop">Niveau van de vraag</p>
+      ${staaf('Basis (1F)', niveau.laag.fout, niveau.laag.n)}${staaf('Streefniveau groep 8 (2F/1S)', niveau.hoog.fout, niveau.hoog.n)}`);
+    if (a.herhaling.n || a.terugblik.n) omst.push(`<p class="vak-kop">Tweede kans</p>
+      ${a.herhaling.n ? staaf('🔁 Herhalingen', a.herhaling.fout, a.herhaling.n) : ''}${a.terugblik.n ? staaf('🩹 Foutjes van gisteren', a.terugblik.fout, a.terugblik.n) : ''}`);
+    if (omst.length) stukken.push(`<div class="kaart"><h2>Wanneer gaat er meer mis?</h2>${omst.join('')}</div>`);
+
+    // Hardnekkige vragen.
+    if (a.hardnekkig.length) {
+      stukken.push(`<div class="kaart"><h2>Vragen die vaker fout gingen</h2>
+        <p class="sub">Minstens twee keer fout. Bovenaan de vragen die de laatste keer ook nog fout gingen.</p>
+        <ul class="voorbeelden">${a.hardnekkig.slice(0, 25).map((v) => `<li>${v.laatst === 'fout' ? '🔴' : '🟢'} ${esc(v.vraag)}<br>
+          <span class="sub">${v.fout}× fout${v.goed ? `, ${v.goed}× goed` : ''} · antwoorden: </span><s>${esc([...new Set(v.antwoorden)].join(', '))}</s> → <b>${esc(v.juist)}</b></li>`).join('')}</ul>
+      </div>`);
+    }
+
+    stukken.push(`<div class="kaart uitleg-methode"><h2>Hoe werkt deze analyse?</h2><ul>
+      <li>Alle antwoorden bij Mochi worden gekoppeld aan het onderwerp van de vraag (dezelfde regelkaarten die je kind bij een fout ziet).</li>
+      <li>Een onderwerp valt op als er minstens 6 vragen over waren, minstens 30% fout ging en dat duidelijk meer is dan gemiddeld.</li>
+      <li>Bij werkwoorden, spelling en rekenen wordt het foute antwoord naast het goede gelegd om te zien wát er misging (bijvoorbeeld: de t vergeten, komma verschoven).</li>
+      <li>"Veel sneller dan normaal" betekent: in minder dan de helft van de gebruikelijke tijd bij dat onderdeel.</li>
+      <li>Elke keer dat je de analyse draait, wordt die dag onthouden (in deze browser). Een volgende keer zie je dan wat er sindsdien veranderd is.</li>
+    </ul></div>`);
+    doel.innerHTML = stukken.join('');
+    return a;
+  }
+
+  /* ---------- Aan de slag ---------- */
+
+  function tekenKinderen() {
+    const kinderen = data.kinderen.map((k) => ({ ...k, n: data.gebeurtenissen.filter((g) => g.kind === k.id && g.wie === 'mochi' && g.soort === 'antwoord').length }));
+    const los = data.gebeurtenissen.filter((g) => !g.kind && g.wie === 'mochi' && g.soort === 'antwoord').length;
+    if (data.rol === 'beheer' && los) kinderen.push({ id: LOS, naam: 'Zonder kind', n: los });
+    if (!kinderen.some((k) => k.id === kindId)) {
+      const meeste = kinderen.slice().sort((a, b) => b.n - a.n)[0];
+      kindId = meeste ? meeste.id : null;
+    }
+    $('#kinderen').innerHTML = kinderen.map((k) => `<button type="button" class="tab" data-kind-id="${esc(k.id)}" aria-pressed="${k.id === kindId}">${esc(k.naam)} <small>${k.n}</small></button>`).join('');
+  }
+
+  async function draai(opnieuwOphalen) {
+    const knop = $('#opnieuw');
+    knop.disabled = true;
+    knop.textContent = '⏳ Bezig…';
+    try {
+      if (!lees(TOKEN)) { $('#geen-toegang').hidden = false; $('#stand').textContent = ''; return; }
+      if (opnieuwOphalen || !data) { data = await haal(); infoCache.clear(); }
+      $('#stand').textContent = 'De stof laden (vragen en regelkaarten)…';
+      await MochiZoek.laadStof();
+      $('#inhoud').hidden = false;
+      tekenKinderen();
+      const a = teken(data.gebeurtenissen);
+      if (a.totaal.n) bewaarRun(a.totaal);
+      const v = vorige();
+      $('#stand').textContent = `Geanalyseerd op ${new Date().toLocaleString('nl-NL', { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}${v ? ` · vergeleken met ${datum(v.t)}` : ''}`;
+    } catch (e) {
+      if (e.status === 401 || e.status === 403) { $('#geen-toegang').hidden = false; $('#inhoud').hidden = true; $('#stand').textContent = ''; }
+      else $('#stand').textContent = `De analyse lukte niet: ${e.message}`;
+    } finally {
+      knop.disabled = false;
+      knop.textContent = '🔄 Opnieuw analyseren';
+    }
+  }
+
+  $('#opnieuw').addEventListener('click', () => draai(true));
+  $('#periode').addEventListener('change', () => draai(false));
+  $('#kinderen').addEventListener('click', (e) => {
+    const knop = e.target.closest('[data-kind-id]');
+    if (!knop) return;
+    kindId = knop.dataset.kindId;
+    schrijf(KIND_ID, kindId);
+    draai(false);
+  });
+  draai(true);
+})();
+</script>
+</body>
+</html>
