@@ -421,10 +421,10 @@ const MOCHI_PITTIG = {
     [
       {
         "soort": "vt",
-        "zin": "Vannacht ___ de hond van de buren urenlang door al het geknal.",
+        "zin": "Afgelopen nacht ___ de hond van de buren urenlang door al het geknal.",
         "cue": "blaffen",
         "goed": "blafte",
-        "uitleg": "Vannacht (dat is al voorbij): verleden tijd. De stam blaf eindigt op een f, die zit in 't kofschip, dus -te: blafte."
+        "uitleg": "Afgelopen nacht (dat is al voorbij): verleden tijd. De stam blaf eindigt op een f, die zit in 't kofschip, dus -te: blafte."
       },
       {
         "soort": "bijv",

@@ -379,6 +379,51 @@ blijven) en voegt hun referentieniveaus toe. De plus-sommen staan in
 `rekensommen.js` (`PLUS`). Na hun dag doen de pittige werkwoordzinnen ook mee in
 de Werkwoordenjacht.
 
+### Vanaf 26 december: werkwoorden gericht oefenen
+
+Vanaf dag 68 (`MOCHI.gerichtVanaf`) zijn de twee 🧱 basiszinnen bij
+werkwoorden vervangen door vier 🎯 **gerichte zinnen** (16 zinnen, ± 15 min).
+Die komen uit de werkwoordzinnen van dag 1–67 (al gebruikt en nagekeken),
+maar alleen uit wat in de laatste weken weinig voorkomt en waar het om d, t
+of dt gaat: -de/-te, het voltooid deelwoord en het deelwoord met -e (alleen
+zwakke werkwoorden), stammen op v of z (*leefde*, *verhuisd*), de instinkers
+en de dubbele d of t. De groepen komen om en om, in een vaste volgorde, zonder
+dat een zin twee keer komt. Ook komen er bij werkwoorden nu drie 🔁
+herhalingen per dag terug in plaats van twee, zodat wat fout ging vóór de
+toets nog een keer langskomt. In het logboek staat `gericht: 1`; de
+ouderpagina zet er "🎯 gericht" bij.
+
+### Vanaf 27 december: drie extra leesvragen per dag
+
+Bij 🔍 Vragen bij de tekst komen vanaf dag 69 drie vragen achter de zes
+gewone (negen vragen, ± 13 min), voor wat de IEP-toets veel vraagt en wat in
+de laatste weken weinig voorkwam: **7.** de hoofdgedachte (van de tekst of een
+alinea, de beste titel of samenvatting, het thema), **8.** de opbouw (wat doet
+een alinea, hoe is de tekst opgebouwd) en **9.** feit of mening; bij een
+verhaal een mening van een personage of tussen de regels lezen. De vragen
+staan in `mochi-lezen-extra.js`, dat ze achter de stof van die dag zet (de
+vraagnummers van de gewone vragen blijven gelijk) en hun referentieniveaus
+toevoegt. Ze zijn nagelezen op het antwoord, feit/mening en de
+alineaverwijzingen.
+
+### Vanaf 27 december: verhaalsommen
+
+Vanaf dag 69 (`VERHAAL_VANAF` in `rekensommen.js`) is de IEP-som bij
+getallen, bewerkingen, kommagetallen en breuken een **verhaalsom**, zoals op
+de doorstroomtoets: een situatie, vaak een gegeven dat je niet nodig hebt, en
+een vraag die niet meteen zegt welke som het is. Soorten: hoeveel busjes,
+tafels of dozen heb je minstens nodig (rest naar boven); hoeveel kun je kopen
+of houd je over (rest naar beneden); afronden in een krantenbericht; rekenen
+met jaartallen; een bedrag in woorden verdelen; een patroon (2 zwarte en 4
+rode tegels, 90 tegels: hoeveel zwarte?); terugrekenen naar het bedrag per
+week; het gemiddelde; per stuk en dan in gram of ml; tanken; twee delen
+weggeven; de eindtijd bij 2 3/4 uur; welke groep het grootste deel heeft; en
+hoeveel er nog moet als 3/5 klaar is. Elke maker heeft een paar verhalen. De
+uitleg zegt ook welk gegeven je niet nodig had. De kale sommen blijven als
+🧱 basis; procenten, verhoudingen, meten en meetkunde waren al verhaalsommen.
+De referentieniveaus van de verhaalsommen staan in `rekensommen.js`
+(`Rekensommen.niveaus.verhaal`). Dagen vóór 27 december zijn niet veranderd.
+
 ### Vanaf 7 december: alleen nog IEP-onderdelen, met Zinnen erbij
 
 De woordrij en hardop lezen (technisch lezen) komen niet op de
@@ -657,6 +702,7 @@ in `.env`. De API-sleutel heeft alleen de permissie *text-to-speech* nodig.
 | `mochi-spelling.js` | De werkwoordzinnen en spellingwoorden per dag, en de woorden voor de woordrij. |
 | `mochi-lezen-2.js`, `mochi-spelling-2.js` | De oefenstof voor dag 15–88 (3 november – 15 januari), achter de eerste 14 dagen gezet. |
 | `mochi-lezen-3.js`, `mochi-taal-3.js` | De oefenstof voor dag 89–95 (16–22 januari): lezen, en werkwoorden, woorden en zinnen. |
+| `mochi-lezen-extra.js` | Drie extra leesvragen per tekst voor dag 69–95: hoofdgedachte, opbouw en feit of mening. |
 | `mochi-pittig.js` | De extra pittige werkwoordzinnen en woorden vanaf 7 december, en de niveaus daarvan en van de plus-sommen. |
 | `mochi-zinnen.js` | Zinnen: leestekens en zinsbouw per dag vanaf 7 december (komma's plaatsen, woorden aantikken, welke zin of welk woord). |
 | `rekensommen.js` | Maakt de rekensommen van elke dag, met antwoord en uitleg. |

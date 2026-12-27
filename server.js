@@ -185,7 +185,7 @@ function leesToken(req) {
 
 // Alleen deze velden worden bewaard; alles wordt ingekort.
 const TEKSTVELDEN = ['id', 't', 'apparaat', 'sessie', 'soort', 'wie', 'kind', 'onderdeel', 'titel', 'vraag', 'antwoord', 'juist', 'resultaat', 'niveau', 'rk'];
-const GETALVELDEN = ['nr', 'punten', 'score', 'totaal', 'dag', 'herhaling', 'basis', 'terugblik'];
+const GETALVELDEN = ['nr', 'punten', 'score', 'totaal', 'dag', 'herhaling', 'basis', 'terugblik', 'gericht'];
 
 function schoon(g) {
   if (!g || typeof g !== 'object') return null;

@@ -96,8 +96,14 @@
   // Een onderdeel zoals het op dag nr is: vanaf MOCHI.pittigVanaf met de
   // tijd en uitleg uit `pittig`.
   function info(o, nr = dagNr) {
-    return o.pittig && nr >= MOCHI.pittigVanaf ? { ...o, ...o.pittig } : o;
+    let i = o.pittig && nr >= MOCHI.pittigVanaf ? { ...o, ...o.pittig } : o;
+    if (o.gericht && nr >= (o.gericht.vanDag === undefined ? MOCHI.gerichtVanaf : o.gericht.vanDag)) {
+      const { vanDag, ...anders } = o.gericht;
+      i = { ...i, ...anders };
+    }
+    return i;
   }
+  const isGericht = (id, nr = dagNr) => id === 'werkwoorden' && nr >= MOCHI.gerichtVanaf;
   const isPittig = (nr = dagNr) => nr >= MOCHI.pittigVanaf;
 
   function resultaten(nr) { return voortgang.dagen[nr] || {}; }
@@ -419,17 +425,62 @@
     return lijst;
   }
 
+  /* ---------- Gericht: de lastige werkwoorden in de laatste weken ---------- */
+  // Vanaf MOCHI.gerichtVanaf (26 december) zijn de twee basiszinnen bij
+  // werkwoorden vier 🎯 gerichte zinnen. Die komen uit alles wat al geweest
+  // is (dag 1 tot gerichtVanaf), maar alleen uit de soorten waar het om d, t
+  // of dt draait en die in de laatste weken weinig voorkomen: -de/-te, het
+  // voltooid deelwoord, het deelwoord met -e, stammen op v of z (leefde,
+  // verhuisd), de instinkers en de dubbele d of t. Om en om per groep, in een
+  // vaste volgorde, zodat er geen zin twee keer komt.
+  const GERICHT_PER_DAG = 4;
+  const GERICHT_GROEPEN = ['vz', 'vt', 'vd', 'bijv', 'val', 'dd'];
+  let gerichtLijst = null;
+
+  // Stam op v of z: leven → leefde, verhuizen → verhuisd ('t kofschip kijkt
+  // naar de stam, niet naar het hele werkwoord).
+  const isVz = (v, goed) => /[vz]en$/.test(v.cue.toLowerCase()) && /[fs](de|den|d)$/.test(goed);
+  function gerichtGroep(v) {
+    const goed = String([].concat(v.goed)[0]).toLowerCase().split(' ').pop();
+    if (isVz(v, goed)) return 'vz';
+    // Bij het deelwoord alleen de zwakke (d of t), niet geschreven of gelachen.
+    if ((v.soort === 'vd' || v.soort === 'bijv') && !/[dt]e?$/.test(goed)) return null;
+    return GERICHT_GROEPEN.includes(v.soort) ? v.soort : null;
+  }
+
+  function gerichteLijst() {
+    if (gerichtLijst) return gerichtLijst;
+    const perGroep = new Map(GERICHT_GROEPEN.map((g) => [g, []]));
+    for (let d = 0; d < MOCHI.gerichtVanaf; d++) {
+      MOCHI_SPELLING.werkwoorden[d].forEach((v, n) => {
+        const g = gerichtGroep(v);
+        if (g) perGroep.get(g).push({ d, n });
+      });
+    }
+    const rijen = [...perGroep.values()].map((rij, i) => schud(rij, 7373 + i));
+    gerichtLijst = [];
+    for (let i = 0; gerichtLijst.length < rijen.reduce((s, r) => s + r.length, 0); i++) {
+      rijen.forEach((rij) => { if (rij[i]) gerichtLijst.push(rij[i]); });
+    }
+    return gerichtLijst;
+  }
+
   function basisVragen(id) {
     if (id !== 'werkwoorden' && id !== 'woorden') return [];
-    const lijst = basisLijst(id);
+    const gericht = isGericht(id);
+    const lijst = gericht ? gerichteLijst() : basisLijst(id);
+    const perDag = gericht ? GERICHT_PER_DAG : BASIS_PER_DAG;
     const open = new Set(fouten().filter((f) => f.o === id).map((f) => `${f.d}:${f.n}`));
     const vragen = [];
-    let plek = ((dagNr - MOCHI.pittigVanaf) * BASIS_PER_DAG) % lijst.length;
-    for (let stap = 0; vragen.length < BASIS_PER_DAG && stap < lijst.length; stap++, plek = (plek + 1) % lijst.length) {
+    let plek = ((dagNr - (gericht ? MOCHI.gerichtVanaf : MOCHI.pittigVanaf)) * perDag) % lijst.length;
+    for (let stap = 0; vragen.length < perDag && stap < lijst.length; stap++, plek = (plek + 1) % lijst.length) {
       const { d, n } = lijst[plek];
       if (open.has(`${d}:${n}`)) continue;
       const v = maakVragen(id, d)[n];
-      if (v) vragen.push({ ...v, label: `🧱 Basis · ${v.label}`, basis: true, bron: { dag: d, nr: n } });
+      if (!v) continue;
+      vragen.push(gericht
+        ? { ...v, label: `🎯 Gericht · ${v.label}`, gericht: true, bron: { dag: d, nr: n } }
+        : { ...v, label: `🧱 Basis · ${v.label}`, basis: true, bron: { dag: d, nr: n } });
     }
     return vragen;
   }
@@ -441,6 +492,8 @@
   // (Lezen niet: die vragen horen bij de tekst van hun eigen dag.)
   const HERHAAL = new Set(['werkwoorden', 'woorden', 'rekenen', 'zinnen']);
   const HERHAAL_PER_KEER = 2;
+  // Werkwoorden in de laatste weken: drie per keer, zodat alles voor de toets nog terugkomt.
+  const herhaalPerKeer = (id) => (isGericht(id) ? 3 : HERHAAL_PER_KEER);
   const HERHAAL_NA = 2;
 
   function fouten() {
@@ -460,7 +513,7 @@
     return fouten()
       .filter((f) => f.o === id && f.d !== dagNr && f.op <= dagNr - HERHAAL_NA)
       .sort((a, b) => a.op - b.op)
-      .slice(0, HERHAAL_PER_KEER)
+      .slice(0, herhaalPerKeer(id))
       .map((f) => {
         const v = maakVragen(id, f.d)[f.n];
         return v ? { ...v, label: `🔁 Herhaling · ${v.label}`, herhaling: true, bron: { dag: f.d, nr: f.n } } : null;
@@ -845,6 +898,7 @@
       ...(v.herhaling ? { herhaling: 1 } : {}),
       ...(v.terugblik ? { terugblik: 1 } : {}),
       ...(v.basis ? { basis: 1 } : {}),
+      ...(v.gericht ? { gericht: 1 } : {}),
       ...(label ? { niveau: label.niveau, rk: label.domein } : {}),
       vraag: [v.label, v.zin || v.vraag].filter(Boolean).join(' · '),
       antwoord: antwoorden[vraagNr].gegeven, juist: antwoorden[vraagNr].juist, punten: goed ? 1 : 0

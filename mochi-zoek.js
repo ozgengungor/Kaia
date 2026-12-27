@@ -13,7 +13,7 @@
 window.MochiZoek = (() => {
   'use strict';
 
-  const STOF = ['mochi-lezen.js', 'mochi-lezen-2.js', 'mochi-lezen-3.js', 'mochi-spelling.js', 'mochi-spelling-2.js',
+  const STOF = ['mochi-lezen.js', 'mochi-lezen-2.js', 'mochi-lezen-3.js', 'mochi-lezen-extra.js', 'mochi-spelling.js', 'mochi-spelling-2.js',
     'pittig', 'mochi-zinnen.js', 'mochi-taal-3.js', 'mochi-uitleg.js', 'ouder-hulp.js'];
   let stofGeladen = null;   // een Promise
   const stofKlaar = () => typeof MOCHI_OUDERHULP !== 'undefined';

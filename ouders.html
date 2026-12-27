@@ -517,7 +517,7 @@
     const wanneer = kort ? new Date(g.t).toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }) : tijd(g.t);
     return `
       <li>
-        <div class="wat">${kort ? '' : `${esc(naamVan(figuur, g.onderdeel))} · `}${esc(g.titel)}${g.dag !== undefined ? ` · dag ${g.dag + 1}` : ''} · ${wanneer}${g.punten > 0 ? ' · half goed' : ''}${g.herhaling ? ' · 🔁 herhaling' : ''}${g.basis ? ' · 🧱 basis' : ''}</div>
+        <div class="wat">${kort ? '' : `${esc(naamVan(figuur, g.onderdeel))} · `}${esc(g.titel)}${g.dag !== undefined ? ` · dag ${g.dag + 1}` : ''} · ${wanneer}${g.punten > 0 ? ' · half goed' : ''}${g.herhaling ? ' · 🔁 herhaling' : ''}${g.basis ? ' · 🧱 basis' : ''}${g.gericht ? ' · 🎯 gericht' : ''}</div>
         <div class="vraag">${esc(g.vraag)}</div>
         <div class="paar">
           <span>Antwoord: <s class="fout">${esc(g.antwoord || '(leeg)')}</s></span>

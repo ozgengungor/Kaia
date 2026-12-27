@@ -28,7 +28,10 @@ const Niveaus = (() => {
     // antwoorden van vóór 25 oktober: toen was de indeling anders.
     if (typeof Rekensommen !== 'undefined' && (!t || Date.parse(t) >= REKENEN_16_VANAF || nr >= domeinen.length)) {
       const som = Rekensommen.vanDag(dag)[nr];
-      return som && n.rekenen[som.domein] ? n.rekenen[som.domein][som.maker.lijst][som.maker.index] || null : null;
+      if (!som) return null;
+      // De verhaalsommen (vanaf 27 december) hebben hun niveaus in rekensommen.js.
+      if (som.maker.lijst === 'verhaal') return ((Rekensommen.niveaus.verhaal[som.domein] || [])[som.maker.index]) || null;
+      return n.rekenen[som.domein] ? n.rekenen[som.domein][som.maker.lijst][som.maker.index] || null : null;
     }
     const zestien = nr >= domeinen.length || !t || Date.parse(t) >= REKENEN_16_VANAF;
     const i = zestien ? Math.floor(nr / 2) : nr;

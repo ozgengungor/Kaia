@@ -1212,6 +1212,326 @@ const Rekensommen = (() => {
     ]
   };
 
+  /* ------------------------------------------------------------------ */
+  /*  Verhaalsommen (vanaf VERHAAL_VANAF)                                */
+  /* ------------------------------------------------------------------ */
+  // Vanaf 27 december zijn de IEP-sommen van getallen, bewerkingen,
+  // kommagetallen en breuken verhaalsommen, zoals op de doorstroomtoets:
+  // een situatie, soms een gegeven dat je niet nodig hebt, en een vraag die
+  // niet meteen zegt welke som het is (hoeveel busjes heb je minstens nodig,
+  // hoeveel houd je over, hoeveel moet je nog). De kale sommen blijven als
+  // 🧱 basis. Elke maker heeft een paar verhalen, zodat dezelfde situatie
+  // niet steeds terugkomt.
+  const NAMEN = ['Noor', 'Daan', 'Sem', 'Lotte', 'Finn', 'Yara', 'Milan', 'Sara', 'Bram', 'Fenna', 'Jesse', 'Liv'];
+  const uur = (min) => `${Math.floor(min / 60) % 24}:${String(min % 60).padStart(2, '0')}`;
+  const kgv = (a, b) => (a * b) / ggd(a, b);
+
+  const VERHAAL = {
+    Getallen: [
+      // Delen met rest: naar boven afronden.
+      (r) => {
+        const v = r.getal(0, 2);
+        const per = v === 0 ? r.getal(7, 9) : v === 1 ? r.kies([6, 8]) : r.kies([12, 15, 16]);
+        let totaal = v === 0 ? r.getal(56, 70) : v === 1 ? r.getal(75, 110) : r.getal(130, 220);
+        if (totaal % per === 0) totaal += 1;
+        const heel = Math.floor(totaal / per), rest = totaal % per, antwoord = heel + 1;
+        const kinderen = totaal - r.getal(4, 7);
+        const vraag = [
+          `Groep 8 gaat op kamp met ${kinderen} kinderen en ${totaal - kinderen} begeleiders. Het kamp duurt drie dagen. In een busje passen ${per} personen, de chauffeur niet meegerekend. Hoeveel busjes zijn er minstens nodig?`,
+          `Op het eindfeest komen ${totaal} gasten. Aan een tafel kunnen ${per} mensen zitten. Het feest duurt van 19:00 tot 23:00 uur. Hoeveel tafels moeten er minstens klaarstaan?`,
+          `De bibliotheek verhuist ${totaal} boeken naar een nieuw gebouw. In een doos passen ${per} boeken. Een lege doos weegt 400 gram. Hoeveel dozen zijn er minstens nodig?`
+        ][v];
+        const wat = ['busjes', 'tafels', 'dozen'][v];
+        return {
+          vraag, antwoord, na: wat,
+          uitleg: `${totaal}${v === 0 ? ` (${kinderen} + ${totaal - kinderen})` : ''} : ${per} = ${heel} rest ${rest}. Met ${heel} ${wat} blijven er nog ${rest} over, en die moeten ook ergens heen. Dus ${antwoord} ${wat}. ${['Hoe lang het kamp duurt', 'Hoe laat het feest is', 'Hoe zwaar een doos is'][v]}, heb je niet nodig.`
+        };
+      },
+      // Afronden in een krantenbericht.
+      (r) => {
+        const v = r.getal(0, 1);
+        const getal = v === 0 ? r.getal(12001, 49999) : r.getal(101001, 989999);
+        const op = v === 0 ? 100 : 1000;
+        const antwoord = Math.round(getal / op) * op;
+        const plek = op === 100 ? 'honderdtallen' : 'duizendtallen';
+        const vraag = v === 0
+          ? `Voetbalclub De Zwaluwen had dit seizoen in ${r.getal(14, 19)} thuiswedstrijden samen ${nl(getal)} bezoekers. In de krant staat het aantal afgerond op ${plek}. Welk getal staat er in de krant?`
+          : `Een filmpje van ${r.kies(['Noor', 'Daan', 'Sem', 'Liv'])} is ${nl(getal)} keer bekeken. Het is ${r.getal(3, 9)} minuten lang. Op de website staat het aantal keer bekeken afgerond op ${plek}. Welk getal staat er?`;
+        const cijfer = Math.floor(getal / (op / 10)) % 10;
+        return {
+          vraag, antwoord,
+          uitleg: `Afronden op ${plek}: kijk naar het cijfer rechts daarvan. Dat is een ${cijfer}: ${cijfer >= 5 ? '5 of meer, dus naar boven' : 'minder dan 5, dus naar beneden'}. ${nl(getal)} wordt ${nl(antwoord)}. Het aantal ${v === 0 ? 'wedstrijden' : 'minuten'} heb je niet nodig.`
+        };
+      },
+      // Rekenen met jaartallen.
+      (r) => {
+        const v = r.getal(0, 1);
+        if (v === 0) {
+          const naam = r.kies(NAMEN);
+          const geboren = r.getal(1948, 1960);
+          const later = r.getal(50, 56);
+          const kind = geboren + later;
+          const antwoord = 2027 - kind;
+          return {
+            vraag: `De opa van ${naam} is geboren in ${geboren}. ${naam} is ${later} jaar later geboren dan opa. Opa heeft vier kleinkinderen. Hoe oud wordt ${naam} in 2027?`,
+            antwoord, na: 'jaar',
+            uitleg: `Eerst het geboortejaar van ${naam}: ${geboren} + ${later} = ${kind}. Dan de leeftijd in 2027: 2027 − ${kind} = ${antwoord} jaar. Dat opa vier kleinkinderen heeft, doet er niet toe.`
+          };
+        }
+        const bouw = r.getal(1210, 1490);
+        const verbouw = bouw + r.getal(180, 420);
+        const antwoord = verbouw - bouw;
+        return {
+          vraag: `Een kasteel werd gebouwd in ${bouw}. In ${verbouw} kreeg het een nieuwe toren. Sinds 1975 is het een museum. Hoeveel jaar stond het kasteel er al toen de nieuwe toren kwam?`,
+          antwoord, na: 'jaar',
+          uitleg: `Het gaat om de tijd tussen de bouw en de nieuwe toren: ${verbouw} − ${bouw} = ${antwoord} jaar. Handig: tel eerst door naar een rond jaartal. 1975 heb je niet nodig.`
+        };
+      },
+      // Een getal in woorden, en dan verdelen.
+      (r) => {
+        const prijzen = [['twee miljoen vierhonderdduizend', 2400000], ['vijf miljoen tweehonderdduizend', 5200000], ['drie miljoen zeshonderdduizend', 3600000],
+          ['een miljoen achthonderdduizend', 1800000], ['zes miljoen driehonderdduizend', 6300000], ['vier miljoen achthonderdduizend', 4800000]];
+        const [woorden, bedrag] = r.kies(prijzen);
+        const winnaars = r.kies([2, 3, 4, 6].filter((k) => bedrag % k === 0));
+        const antwoord = bedrag / winnaars;
+        return {
+          vraag: `De hoofdprijs van een loterij is ${woorden} euro. Er zijn ${winnaars} winnaars, die de prijs eerlijk delen. Hoeveel euro krijgt elke winnaar?`,
+          antwoord, voor: '€',
+          uitleg: `Schrijf het bedrag eerst als getal: ${woorden} = ${nl(bedrag)}. Dan delen: ${nl(bedrag)} : ${winnaars} = ${nl(antwoord)}. Tip: reken met duizendtallen: ${nl(bedrag / 1000)} : ${winnaars} = ${nl(antwoord / 1000)} duizend.`
+        };
+      }
+    ],
+    Bewerkingen: [
+      // Keer, en dan iets eraf.
+      (r) => {
+        const v = r.getal(0, 1);
+        const rijen = r.getal(16, 28), per = r.getal(14, 24), weg = r.getal(23, 61);
+        const totaal = rijen * per, antwoord = totaal - weg;
+        const vraag = v === 0
+          ? `Een theaterzaal heeft ${rijen} rijen met elk ${per} stoelen. Een kaartje kost € ${r.getal(9, 15)}. Bij de voorstelling van vanavond blijven ${weg} stoelen leeg. Hoeveel mensen zitten er in de zaal?`
+          : `Boer Jansen plant ${rijen} rijen met elk ${per} kroppen sla. Een week later hebben de slakken er ${weg} opgegeten. Het veld is 40 meter lang. Hoeveel kroppen sla zijn er nog over?`;
+        return {
+          vraag, antwoord, na: v === 0 ? 'mensen' : 'kroppen',
+          uitleg: `Eerst hoeveel er in totaal zijn: ${rijen} × ${per} = ${totaal} (bijvoorbeeld ${rijen} × ${per - (per % 10)} = ${rijen * (per - (per % 10))} en ${rijen} × ${per % 10} = ${rijen * (per % 10)}). Dan ${totaal} − ${weg} = ${antwoord}. ${v === 0 ? 'De prijs van een kaartje' : 'De lengte van het veld'} heb je niet nodig.`
+        };
+      },
+      // Delen met rest: wat houd je over, of hoeveel kun je kopen?
+      (r) => {
+        const naam = r.kies(NAMEN);
+        const prijs = r.getal(6, 9);
+        let geld = r.getal(40, 95);
+        if (geld % prijs === 0) geld += 1;
+        const aantal = Math.floor(geld / prijs), rest = geld % prijs;
+        const overVraag = r.getal(0, 1) === 1;
+        return {
+          vraag: `${naam} heeft € ${geld} gespaard. Een kaartje voor het zwembad kost € ${prijs}. ${naam} koopt zo veel mogelijk kaartjes. ${overVraag ? `Hoeveel euro houdt ${naam} over?` : 'Hoeveel kaartjes zijn dat?'}`,
+          antwoord: overVraag ? rest : aantal, ...(overVraag ? { voor: '€' } : { na: 'kaartjes' }),
+          uitleg: `${geld} : ${prijs} = ${aantal} rest ${rest}. ${naam} kan ${aantal} kaartjes kopen (${aantal} × € ${prijs} = € ${aantal * prijs})${overVraag ? `, en houdt € ${geld} − € ${aantal * prijs} = € ${rest} over` : `. Voor nog een kaartje is de € ${rest} die overblijft te weinig`}.`
+        };
+      },
+      // Een patroon dat steeds terugkomt.
+      (r) => {
+        const v = r.getal(0, 2);
+        const [a, b] = r.kies([[2, 4], [3, 2], [2, 5], [1, 3], [3, 5], [4, 2]]);
+        const keer = r.getal(8, 20), totaal = (a + b) * keer;
+        const vraagA = r.getal(0, 1) === 1;
+        const [x, y, ding, meer] = [
+          ['zwarte', 'rode', 'tegels', 'Een tegel is 30 bij 30 cm.'],
+          ['blauwe', 'witte', 'kralen', 'De ketting is 45 cm lang.'],
+          ['tulpen', 'narcissen', 'bloembollen', 'Ze plant ze in oktober.']
+        ][v];
+        const begin = [
+          `Op een terras ligt steeds een rij van ${a} ${x} en ${b} ${y} tegels, en dat telkens opnieuw. ${meer} Het hele terras heeft ${totaal} ${ding}.`,
+          `Yara rijgt een ketting: steeds ${a} ${x} en dan ${b} ${y} kralen. ${meer} Er zitten ${totaal} kralen aan de ketting.`,
+          `Oma plant in een lange rij steeds ${a} ${x} en dan ${b} ${y}. ${meer} Ze plant ${totaal} ${ding}.`
+        ][v];
+        const kleur = vraagA ? x : y;
+        const antwoord = (vraagA ? a : b) * keer;
+        return {
+          vraag: `${begin} Hoeveel ${kleur}${v === 2 ? '' : ` ${ding}`} zijn het?`,
+          antwoord,
+          uitleg: `Eén keer het patroon is ${a} + ${b} = ${a + b} ${ding}. Dat past ${totaal} : ${a + b} = ${keer} keer. Elke keer zitten er ${vraagA ? a : b} ${kleur} in: ${vraagA ? a : b} × ${keer} = ${antwoord}. ${['De maat van een tegel', 'De lengte van de ketting', 'De maand waarin ze plant'][v]} heb je niet nodig.`
+        };
+      },
+      // Terugrekenen: hoeveel per week?
+      (r) => {
+        const naam = r.kies(NAMEN);
+        const had = r.getal(15, 60), weken = r.getal(6, 12), per = r.getal(3, 9);
+        const heeft = had + weken * per;
+        return {
+          vraag: `${naam} had al € ${had} in de spaarpot. Daarna spaart ${naam} elke week hetzelfde bedrag. De broer van ${naam} spaart € ${per + r.getal(1, 3)} per week. Na ${weken} weken zit er € ${heeft} in de spaarpot van ${naam}. Hoeveel euro spaart ${naam} per week?`,
+          antwoord: per, voor: '€',
+          uitleg: `Eerst wat er in die weken bij is gekomen: € ${heeft} − € ${had} = € ${heeft - had}. Dat is in ${weken} weken gespaard: ${heeft - had} : ${weken} = ${per}. Wat de broer spaart, heb je niet nodig.`
+        };
+      }
+    ],
+    Kommagetallen: [
+      // Het gemiddelde.
+      (r) => {
+        const v = r.getal(0, 2);
+        const aantal = v === 0 ? 4 : 3;
+        const [min, max, stap] = [[250, 600, 25], [280, 420, 1], [820, 1180, 1]][v];
+        const gem = Math.round(r.getal(min + 40, max - 40) / (v === 0 ? 5 : 1)) * (v === 0 ? 5 : 1);   // in honderdsten
+        let waarden;
+        for (let poging = 0; poging < 50; poging++) {
+          waarden = Array.from({ length: aantal - 1 }, () => Math.round(r.getal(min, max) / stap) * stap);
+          const laatste = gem * aantal - waarden.reduce((s, w) => s + w, 0);
+          if (laatste >= min && laatste <= max) { waarden.push(laatste); break; }
+          waarden = null;
+        }
+        if (!waarden) waarden = Array(aantal).fill(gem);
+        const som = waarden.reduce((s, w) => s + w, 0);
+        const toon = (w) => (v === 0 ? euro(w / 100) : `${nl(w / 100, 2)} ${v === 1 ? 'm' : 'seconden'}`);
+        const lijst = waarden.map(toon);
+        const opsomming = `${lijst.slice(0, -1).join(', ')} en ${lijst[lijst.length - 1]}`;
+        const vraag = [
+          `Vier vrienden leggen geld bij elkaar voor een cadeau voor hun zieke vriend. Ze geven ${opsomming}. Het cadeau kost € ${Math.ceil(som / 100) + r.getal(2, 6)}. Hoeveel euro hebben ze gemiddeld gegeven?`,
+          `Bij verspringen springt ${r.kies(NAMEN)} drie keer: ${opsomming}. De zandbak is 9 meter lang. Hoeveel meter is dat gemiddeld?`,
+          `${r.kies(NAMEN)} loopt drie keer de 60 meter: ${opsomming}. Het record van school is 8,10 seconden. Wat is de gemiddelde tijd?`
+        ][v];
+        return {
+          vraag, antwoord: gem / 100, ...(v === 0 ? { voor: '€' } : { na: v === 1 ? 'm' : 'seconden' }),
+          uitleg: `Gemiddelde: alles optellen en delen door het aantal. ${lijst.join(' + ')} = ${toon(som)}. Dat delen door ${aantal}: ${toon(gem)}. ${['Wat het cadeau kost', 'Hoe lang de zandbak is', 'Het schoolrecord'][v]}, heb je niet nodig.`
+        };
+      },
+      // Per stuk, en dan in een kleinere maat.
+      (r) => {
+        const v = r.getal(0, 1);
+        const stuks = v === 0 ? r.kies([20, 25, 40, 50, 100]) : r.kies([20, 24, 25, 30, 32]);
+        const per = v === 0 ? r.getal(45, 90) : r.kies([120, 125, 150, 175, 200, 250]);
+        const totaal = (per * stuks) / 1000;
+        const vraag = v === 0
+          ? `De bakker maakt ${nl(totaal)} kilo deeg. De oven staat op 220 graden. Van het deeg bakt hij ${stuks} even grote broodjes. Hoeveel gram deeg gaat er in één broodje?`
+          : `Voor het klassenfeest verdeelt de juf ${nl(totaal)} liter limonade eerlijk over ${stuks} bekers. Het feest begint om half drie. Hoeveel milliliter limonade komt er in elke beker?`;
+        return {
+          vraag, antwoord: per, na: v === 0 ? 'gram' : 'ml',
+          uitleg: `Reken eerst om naar de kleine maat: ${nl(totaal)} ${v === 0 ? 'kilo' : 'liter'} = ${nl(per * stuks)} ${v === 0 ? 'gram' : 'ml'}. Dan delen: ${nl(per * stuks)} : ${stuks} = ${per} ${v === 0 ? 'gram' : 'ml'}. ${v === 0 ? 'De temperatuur van de oven' : 'Hoe laat het feest begint'}, heb je niet nodig.`
+        };
+      },
+      // Tanken: hoeveel past erbij, of wat kost het?
+      (r) => {
+        const tank = r.kies([45, 50, 55, 60]);
+        const in_ = r.getal(5, 15) + r.kies([0.25, 0.5, 0.75]);
+        const liters = tank - in_;
+        const prijs = r.getal(189, 215) / 100;
+        // In hele getallen rekenen (honderdsten liter × centen), dan klopt het afronden altijd.
+        const kosten = Math.round((Math.round(liters * 100) * Math.round(prijs * 100)) / 100) / 100;
+        const geld = r.getal(0, 1) === 1;
+        return {
+          vraag: `In de tank van de auto past ${tank} liter. Er zit nog ${nl(in_)} liter in. Mama tankt de tank helemaal vol. Benzine kost ${euro(prijs)} per liter. ${geld ? 'Hoeveel moet mama betalen? Rond af op hele centen.' : 'Hoeveel liter tankt mama?'}`,
+          antwoord: geld ? kosten : liters, ...(geld ? { voor: '€' } : { na: 'liter' }),
+          uitleg: `Eerst hoeveel er nog bij past: ${tank} − ${nl(in_)} = ${nl(liters)} liter.${geld ? ` Dan de prijs: ${nl(liters)} × ${euro(prijs)} = ${euro(kosten)}.` : ' De prijs per liter heb je hier niet nodig.'}`
+        };
+      },
+      // Hoeveel kun je kopen met je geld?
+      (r) => {
+        const naam = r.kies(NAMEN);
+        const v = r.getal(0, 1);
+        const prijs = v === 0 ? r.getal(65, 95) : r.getal(115, 245);            // centen
+        let geld = v === 0 ? r.getal(1500, 3000) : r.getal(2000, 4000);
+        geld -= geld % 5;
+        if (geld % prijs === 0) geld += 5;
+        const aantal = Math.floor(geld / prijs), rest = geld - aantal * prijs;
+        const overVraag = r.getal(0, 2) === 0;
+        const wat = v === 0 ? 'postzegels' : 'stripboekjes op de rommelmarkt';
+        return {
+          vraag: `${naam} krijgt ${euro(geld / 100)} mee om ${wat} te kopen. ${v === 0 ? 'Een postzegel' : 'Een stripboekje'} kost ${euro(prijs / 100)}. ${naam} koopt er zo veel mogelijk. ${overVraag ? 'Hoeveel geld houdt ' + naam + ' over?' : `Hoeveel ${v === 0 ? 'postzegels' : 'stripboekjes'} kan ${naam} kopen?`}`,
+          antwoord: overVraag ? rest / 100 : aantal, ...(overVraag ? { voor: '€' } : { na: v === 0 ? 'postzegels' : 'stripboekjes' }),
+          uitleg: `Reken in centen: ${geld} : ${prijs} = ${nl(Math.floor((geld / prijs) * 100) / 100, 2)}... Een half ${v === 0 ? 'postzegeltje' : 'boekje'} kun je niet kopen, dus ${aantal}. Dat kost ${aantal} × ${euro(prijs / 100)} = ${euro((aantal * prijs) / 100)}${overVraag ? `, en dan houd je ${euro(geld / 100)} − ${euro((aantal * prijs) / 100)} = ${euro(rest / 100)} over` : ''}.`
+        };
+      }
+    ],
+    Breuken: [
+      // Twee delen weggeven: hoeveel blijft er over?
+      (r) => {
+        const naam = r.kies(NAMEN);
+        const [a, b] = r.kies([[3, 4], [2, 5], [4, 6], [3, 5], [4, 5], [3, 6]]);
+        const totaal = kgv(a, b) * r.getal(2, 5);
+        const [x, y] = r.kies([['een vriendin', 'de buurjongen'], ['een neefje', 'een nichtje'], ['de juf', 'een klasgenoot']]);
+        const ding = r.kies(['knikkers', 'stickers', 'flippo\'s', 'kaartjes']);
+        const antwoord = totaal - totaal / a - totaal / b;
+        return {
+          vraag: `${naam} heeft ${totaal} ${ding}. ${naam} geeft 1/${a} deel aan ${x} en 1/${b} deel aan ${y}. Hoeveel ${ding} houdt ${naam} zelf over?`,
+          antwoord, na: ding,
+          uitleg: `1/${a} van ${totaal} = ${totaal} : ${a} = ${totaal / a}. 1/${b} van ${totaal} = ${totaal} : ${b} = ${totaal / b}. Weggegeven: ${totaal / a} + ${totaal / b} = ${totaal / a + totaal / b}. Over: ${totaal} − ${totaal / a + totaal / b} = ${antwoord}.`
+        };
+      },
+      // Een film van 2 3/4 uur: hoe laat is hij afgelopen?
+      (r) => {
+        const start = 18 * 60 + 15 * r.getal(0, 10);
+        const uren = r.getal(1, 2);
+        const [t, nm] = r.kies([[3, 4], [1, 4], [1, 3], [2, 3], [1, 2]]);
+        const duur = uren * 60 + (60 / nm) * t;
+        const goed = uur(start + duur);
+        const fout = [uur(start + uren * 60 + Math.round((100 * t) / nm)), uur(start + uren * 60 + t * 10), uur(start + duur + 15), uur(start + duur - 15)]
+          .filter((f, i, l) => f !== goed && l.indexOf(f) === i).slice(0, 3);
+        const { opties, goed: plek } = meerkeuze(r, goed, fout);
+        const [wat, hij] = r.kies([['De film', 'hij'], ['De musical', 'die'], ['Het concert', 'het']]);
+        return {
+          vraag: `${wat} begint om ${uur(start)} en duurt ${uren} ${t}/${nm} uur. Er is geen pauze. Hoe laat is ${hij} afgelopen?`,
+          opties, goed: plek,
+          uitleg: `${t}/${nm} uur is ${t} × (60 : ${nm}) = ${(60 / nm) * t} minuten, niet ${Math.round((100 * t) / nm)}: een uur heeft 60 minuten. De hele duur is ${uren} uur en ${(60 / nm) * t} minuten. ${uur(start)} + ${uren} uur = ${uur(start + uren * 60)}, + ${(60 / nm) * t} minuten = ${goed}.`
+        };
+      },
+      // Welke groep heeft het grootste deel?
+      (r) => {
+        const breuken = [[3, 4], [2, 3], [5, 8], [3, 5], [4, 5], [5, 6], [7, 10], [1, 2]];
+        const [p, q] = r.schud(breuken);
+        const k1 = r.getal(3, 6), k2 = r.getal(3, 6);
+        const [a1, b1, a2, b2] = [p[0] * k1, p[1] * k1, q[0] * k2, q[1] * k2];
+        const waarde1 = a1 / b1, waarde2 = a2 / b2;
+        const goed = waarde1 > waarde2 ? 'Groep 8a' : 'Groep 8b';
+        const { opties, goed: plek } = meerkeuze(r, goed, [goed === 'Groep 8a' ? 'Groep 8b' : 'Groep 8a', 'Bij allebei even groot']);
+        return {
+          vraag: `In groep 8a komen ${a1} van de ${b1} kinderen op de fiets naar school. In groep 8b zijn het er ${a2} van de ${b2}. In welke groep komt het grootste deel van de kinderen op de fiets?`,
+          opties, goed: plek,
+          uitleg: `Het gaat om het deel, niet om het aantal. Vereenvoudig: ${a1}/${b1} = ${p[0]}/${p[1]} en ${a2}/${b2} = ${q[0]}/${q[1]}. Als procent: ${Math.round(waarde1 * 100)}% en ${Math.round(waarde2 * 100)}%. Dus in ${goed.replace('Groep', 'groep')}.`
+        };
+      },
+      // Een deel is klaar: hoeveel moet er nog?
+      (r) => {
+        const naam = r.kies(NAMEN);
+        const [t, nm] = r.kies([[3, 5], [2, 3], [3, 4], [5, 8], [4, 7], [2, 5]]);
+        const v = r.getal(0, 1);
+        const k = v === 0 ? r.getal(12, 40) : r.getal(3, 8);
+        const klaar = t * k, totaal = nm * k, nog = totaal - klaar;
+        const vraag = v === 0
+          ? `${naam} heeft ${t}/${nm} deel van een boek gelezen. Dat zijn ${klaar} bladzijden. Hoeveel bladzijden moet ${naam} nog lezen?`
+          : `Op een fietstocht heeft ${naam} na een uur ${t}/${nm} deel van de route gefietst. Dat is ${klaar} km. Hoeveel kilometer moet ${naam} nog?`;
+        return {
+          vraag, antwoord: nog, na: v === 0 ? 'bladzijden' : 'km',
+          uitleg: `${t}/${nm} deel is ${klaar}, dus 1/${nm} deel is ${klaar} : ${t} = ${k}. Er moet nog ${nm - t}/${nm} deel: ${nm - t} × ${k} = ${nog}. (Het hele ${v === 0 ? 'boek' : 'stuk'} is ${totaal}.)`
+        };
+      }
+    ]
+  };
+
+  // Referentieniveaus van de verhaalsommen (zelfde soort label als in
+  // mochi-niveaus.js; de descriptor letterlijk uit het referentiekader).
+  const L = (domein, sub, niveau, laag, descriptor, pagina, twijfel) => ({ domein, sub, niveau, laag, descriptor, pagina, ...(twijfel ? { twijfel } : {}) });
+  const REST = L('getallen', 'delen_met_rest', '1F', 'functioneel', 'in contexten de “rest” (bij delen met rest) interpreteren of verwerken', 30);
+  const VERHAAL_NIVEAUS = {
+    Getallen: [REST,
+      L('getallen', 'afronden', '1S', 'functioneel', 'afronden van gehele getallen op ronde getallen', 28),
+      L('getallen', 'getallenlijn', '1S', 'paraat', 'getallenlijn met gehele getallen en eenvoudige decimale getallen', 28, true),
+      L('getallen', 'getalnotatie', '1S', 'functioneel', 'uitspraak en schrijfwijze van gehele getallen, breuken, decimale getallen', 28)],
+    Bewerkingen: [
+      L('getallen', 'vermenigvuldigen', '1F', 'paraat', 'vermenigvuldigen van een getal van twee cijfers met een getal van twee cijfers', 29),
+      REST,
+      L('verhoudingen', 'verhoudingstabel', '1F', 'functioneel', 'eenvoudige verhoudingsproblemen (met mooie getallen) oplossen', 37),
+      L('getallen', 'delen', '1S', 'paraat', 'getallen met maximaal drie cijfers delen door een getal met maximaal 2 cijfers, al dan niet met een rest', 29, true)],
+    Kommagetallen: [
+      L('getallen', 'gemiddelde', '1S', 'functioneel', 'standaardprocedures met inzicht gebruiken binnen situaties waarin gehele getallen, breuken en decimale getallen voorkomen', 30, true),
+      L('getallen', 'kommagetallen', '1S', 'paraat', 'ook met complexere getallen en decimale getallen: 18 : 100 1,8 × 1000', 29, true),
+      L('getallen', 'kommagetallen', '1F', 'paraat', 'optellen en aftrekken (waaronder ook verschil bepalen) met gehele getallen en eenvoudige decimale getallen', 29, true),
+      L('getallen', 'delen_decimaal', '1S', 'paraat', 'delen met rest of (afgerond) decimaal getal', 29)],
+    Breuken: [
+      L('getallen', 'breuken', '1F', 'paraat', 'optellen en aftrekken van veel voorkomende gelijknamige en ongelijknamige breuken binnen een betekenisvolle situatie', 29),
+      L('meten_meetkunde', 'tijd', '1S', 'functioneel', 'tijd (maanden, weken, dagen in een jaar, uren, minuten, seconden)', 43, true),
+      L('verhoudingen', 'deel_geheel', '1S', 'functioneel', 'problemen oplossen waarin de relatie niet direct te leggen is', 37, true),
+      L('verhoudingen', 'deel_geheel', '1S', 'functioneel', 'problemen oplossen waarin de relatie niet direct te leggen is', 37, true)]
+  };
+
   // De sommen van één dag (dagNr begint bij 0). Altijd dezelfde voor die dag.
   // Per domein eerst de gewone som, dan een moeilijkere in de stijl van de
   // IEP-doorstroomtoets. De gewone sommen hebben hun eigen generator, zodat
@@ -1225,6 +1545,12 @@ const Rekensommen = (() => {
       return { domein: domein.naam, maker: { lijst: 'makers', index }, ...domein.makers[index](r, niveau) };
     });
     const iep = DOMEINEN.map((domein, i) => {
+      // Vanaf 27 december: bij vier domeinen een verhaalsom in plaats van de IEP-som.
+      const verhaal = dagNr >= VERHAAL_VANAF && VERHAAL[domein.naam];
+      if (verhaal) {
+        const index = (dagNr + i) % verhaal.length;
+        return { domein: domein.naam, iep: true, verhaal: true, maker: { lijst: 'verhaal', index }, ...verhaal[index](rIep) };
+      }
       const index = (dagNr + i) % domein.iep.length;
       return { domein: domein.naam, iep: true, maker: { lijst: 'iep', index }, ...domein.iep[index](rIep, dagNr < 7 ? 2 : 3) };
     });
@@ -1253,6 +1579,7 @@ const Rekensommen = (() => {
   }
   const MINDER_VANAF = 27;   // dag-index 27 = 16 november 2026
   const PLUS_VANAF = 48;     // dag-index 48 = 7 december 2026
+  const VERHAAL_VANAF = 68;  // dag-index 68 = 27 december 2026
 
   // Een getypt antwoord lezen: "3,5", "3.5", "4.678", "€ 12,50" en "−7" mogen.
   function leesGetal(tekst) {
@@ -1268,7 +1595,7 @@ const Rekensommen = (() => {
     return getal !== null && Math.abs(getal - som.antwoord) < 1e-6;
   }
 
-  return { vanDag, leesGetal, klopt, nl, aantalDomeinen: DOMEINEN.length };
+  return { vanDag, leesGetal, klopt, nl, aantalDomeinen: DOMEINEN.length, niveaus: { verhaal: VERHAAL_NIVEAUS } };
 })();
 
 if (typeof module !== 'undefined') { module.exports = { Rekensommen }; }

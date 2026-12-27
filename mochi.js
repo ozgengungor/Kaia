@@ -39,6 +39,9 @@ const MOCHI = {
   // basisvragen uit de eerste twee weken. Wat er per onderdeel dan anders is,
   // staat bij dat onderdeel onder `pittig` (zie mochi-pittig.js).
   pittigVanaf: 48,
+  // Vanaf dag 68 (26 december) bij werkwoorden vier 🎯 gerichte zinnen in
+  // plaats van twee basiszinnen, en drie herhalingen in plaats van twee.
+  gerichtVanaf: 67,
 
   onderdelen: [
     {
@@ -62,6 +65,12 @@ const MOCHI = {
         minuten: 10,
         uitleg: 'Lees eerst de tekst van vandaag rustig door. Daarna zes vragen; de laatste drie zijn pittig, net als bij de IEP-toets.',
         tip: 'Lees eerst de hele tekst rustig door. Bij elke vraag kun je hem weer openklappen. Zoek het stukje waar het antwoord staat, en kijk naar alle antwoorden voordat je kiest.'
+      },
+      // Vanaf 27 december drie vragen meer (mochi-lezen-extra.js).
+      gericht: {
+        vanDag: 68,
+        minuten: 13,
+        uitleg: 'Lees eerst de tekst van vandaag rustig door. Daarna negen vragen: drie pittige zoals op de IEP-toets, en drie over de hoofdgedachte, de opbouw en feit of mening.'
       }
     },
     {
@@ -71,6 +80,10 @@ const MOCHI = {
       pittig: {
         minuten: 13,
         uitleg: 'Veertien zinnen: eerst twee 🧱 basiszinnen om op te warmen, dan tien van vandaag, en als laatste twee 🔥 extra pittige.'
+      },
+      gericht: {
+        minuten: 15,
+        uitleg: 'Zestien zinnen: eerst vier 🎯 gerichte zinnen met de lastigste instinkers, dan tien van vandaag, en als laatste twee 🔥 extra pittige.'
       }
     },
     {
