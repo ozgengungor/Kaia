@@ -31,6 +31,8 @@ const Niveaus = (() => {
       if (!som) return null;
       // De verhaalsommen (vanaf 27 december) hebben hun niveaus in rekensommen.js.
       if (som.maker.lijst === 'verhaal') return ((Rekensommen.niveaus.verhaal[som.domein] || [])[som.maker.index]) || null;
+      // De 📐-sommen over omtrek en oppervlakte (vanaf 29 december) ook.
+      if (som.maker.lijst === 'meetkunde') return Rekensommen.niveaus.meetkunde[som.maker.index] || null;
       return n.rekenen[som.domein] ? n.rekenen[som.domein][som.maker.lijst][som.maker.index] || null : null;
     }
     const zestien = nr >= domeinen.length || !t || Date.parse(t) >= REKENEN_16_VANAF;

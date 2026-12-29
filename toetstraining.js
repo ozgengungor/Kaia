@@ -384,10 +384,10 @@
       });
     }
     // rekenen
-    const rekenLabel = (s) => (s.plus ? `🔥 Plus · ${s.domein}` : s.basis ? `🧱 Basis · ${s.domein}` : s.domein);
+    const rekenLabel = (s) => (s.meetkunde ? '📐 Omtrek en oppervlakte' : s.plus ? `🔥 Plus · ${s.domein}` : s.basis ? `🧱 Basis · ${s.domein}` : s.domein);
     return Rekensommen.vanDag(dag).map((s) => (s.opties
-      ? { vorm: 'mc', label: rekenLabel(s), domein: s.domein, maker: s.maker, vraag: s.vraag, opties: s.opties, goed: s.goed, uitleg: s.uitleg }
-      : { vorm: 'getal', label: rekenLabel(s), domein: s.domein, maker: s.maker, vraag: s.vraag, som: s, voor: s.voor, na: s.na, uitleg: s.uitleg }));
+      ? { vorm: 'mc', label: rekenLabel(s), domein: s.domein, maker: s.maker, vraag: s.vraag, opties: s.opties, goed: s.goed, uitleg: s.uitleg, figuur: s.figuur }
+      : { vorm: 'getal', label: rekenLabel(s), domein: s.domein, maker: s.maker, vraag: s.vraag, som: s, voor: s.voor, na: s.na, uitleg: s.uitleg, figuur: s.figuur }));
   }
 
   const ZINSOORT = {
@@ -584,6 +584,35 @@
     const naam = v.vaardigheid || v.label || '';
     const gevonden = MOCHI_LEESKAART_BIJ.find(([patroon]) => patroon.test(naam));
     return gevonden ? MOCHI_REGELS.lezen[gevonden[1]] : null;
+  }
+
+  // Een tekening met maten bij een 📐-som (zie MEETKUNDE in rekensommen.js):
+  // vormen (vlak, gat, lijn of stippel), maten langs een zijde en tekst erin.
+  function figuurHtml(f) {
+    const alle = f.vormen.flatMap((v) => v.punten);
+    const xs = alle.map((p) => p[0]), ys = alle.map((p) => p[1]);
+    const x0 = Math.min(...xs), y0 = Math.min(...ys);
+    const s = Math.min(240 / (Math.max(...xs) - x0 || 1), 150 / (Math.max(...ys) - y0 || 1));
+    const rx = 52, ry = 26;   // links en rechts ruimte voor een maat als "30 cm"
+    const X = (x) => rx + (x - x0) * s, Y = (y) => ry + (y - y0) * s;
+    const w = Math.round(X(Math.max(...xs)) + rx), h = Math.round(Y(Math.max(...ys)) + ry);
+    const vormen = f.vormen.map((v) => {
+      const pts = v.punten.map((p) => `${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join(' ');
+      if (v.stippel) return `<polyline points="${pts}" class="fig-stippel"/>`;
+      return `<polygon points="${pts}" class="${v.gat ? 'fig-gat' : v.lijn ? 'fig-lijn' : 'fig-vlak'}"/>`;
+    }).join('');
+    const maten = (f.maten || []).map((m) => {
+      const ax = X(m.a[0]), ay = Y(m.a[1]), bx = X(m.b[0]), by = Y(m.b[1]);
+      const len = Math.hypot(bx - ax, by - ay) || 1, kant = m.kant || 1;
+      const nx = ((by - ay) / len) * kant, ny = (-(bx - ax) / len) * kant;
+      // Naast een staande zijde: tekst tegen de zijde aan; anders gecentreerd erboven of eronder.
+      const opzij = Math.abs(nx) > Math.abs(ny);
+      const anker = opzij ? (nx < 0 ? 'end' : 'start') : 'middle';
+      const afstand = opzij ? 6 : 12;
+      return `<text x="${((ax + bx) / 2 + nx * afstand).toFixed(1)}" y="${((ay + by) / 2 + ny * afstand).toFixed(1)}" class="fig-maat" text-anchor="${anker}">${escapeHtml(m.tekst)}</text>`;
+    }).join('');
+    const binnen = (f.binnen || []).map((b) => `<text x="${X(b.x).toFixed(1)}" y="${Y(b.y).toFixed(1)}" class="fig-binnen">${escapeHtml(b.tekst)}</text>`).join('');
+    return `<figure class="m-figuur"><svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="Tekening bij de som">${vormen}${maten}${binnen}</svg><figcaption>Niet op schaal getekend.</figcaption></figure>`;
   }
 
   function kaartHtml(k) {
@@ -785,6 +814,7 @@
       ${context}
       <span class="label label-vaardigheid">${escapeHtml(v.label)}</span>
       <h2 class="vraag">${escapeHtml(v.vraag)}</h2>
+      ${v.figuur ? figuurHtml(v.figuur) : ''}
       ${antwoord}
       <div class="feedback" id="m-feedback" hidden>
         <div class="feedback-tekst"><p class="feedback-kop" id="m-feedback-kop"></p><p class="m-diagnose" id="m-diagnose" hidden></p><p class="feedback-uitleg" id="m-feedback-uitleg"></p></div>

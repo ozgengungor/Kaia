@@ -653,6 +653,16 @@ body.groep-mochi .balk { background: rgba(242,247,242,.92); }
   padding: 20px; box-shadow: var(--schaduw);
 }
 .vraag { font-size: 1.35rem; margin: 10px 0 18px; line-height: 1.35; }
+.m-figuur { margin: -6px 0 16px; text-align: center; }
+.m-figuur svg { max-width: 100%; height: auto; }
+.m-figuur figcaption { font-size: 0.75rem; color: #8a8a8a; margin-top: 2px; }
+.fig-vlak { fill: #e6f3ea; stroke: #2f6b45; stroke-width: 2; stroke-linejoin: round; }
+.fig-gat { fill: #dcecf8; stroke: #2f6b45; stroke-width: 2; }
+.fig-lijn { fill: none; stroke: #2f6b45; stroke-width: 1.5; }
+.fig-stippel { fill: none; stroke: #2f6b45; stroke-width: 1.5; stroke-dasharray: 5 4; }
+.fig-maat, .fig-binnen { font-size: 13px; font-weight: 700; fill: #1f3a2a; dominant-baseline: middle; }
+.fig-binnen { text-anchor: middle; }
+.fig-binnen { font-weight: 600; fill: #4a5a50; }
 
 .opties { display: flex; flex-direction: column; gap: 10px; }
 .optie {

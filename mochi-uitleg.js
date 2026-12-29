@@ -268,9 +268,9 @@ const MOCHI_REGELS = {
     },
     meetkunde: {
       titel: 'Omtrek, oppervlakte en inhoud',
-      regel: 'Omtrek is de lengte eromheen. Oppervlakte is lengte × breedte (in m²). Inhoud is lengte × breedte × hoogte (in m³ of liter).',
-      voorbeelden: ['Rechthoek 8 bij 5: omtrek 26 m, oppervlakte 40 m²', 'Aquarium 50 × 30 × 40 cm = 60.000 cm³ = 60 liter', 'L-vorm: grote rechthoek min het stuk dat eruit is'],
-      truc: '1 liter = 1000 cm³: deel cm³ door 1000 om liters te krijgen.'
+      regel: 'Omtrek is de rand: tel alle zijden op (in m). Oppervlakte is wat erbinnen past: lengte × breedte (in m²). Een driehoek is de helft van de rechthoek eromheen. Inhoud is lengte × breedte × hoogte (in m³ of liter).',
+      voorbeelden: ['Rechthoek 8 bij 5: omtrek 8 + 5 + 8 + 5 = 26 m, oppervlakte 8 × 5 = 40 m²', 'Driehoek, onderkant 6 en hoogte 4: 6 × 4 : 2 = 12 m²', 'Terugrekenen: 48 m² en 6 m breed → 48 : 6 = 8 m lang', 'Omtrek 30 m en 9 m lang → 30 : 2 = 15, dus 15 − 9 = 6 m breed', 'L-vorm of vorm met een gat: grote rechthoek min het stuk dat eruit is', 'Aquarium 50 × 30 × 40 cm = 60.000 cm³ = 60 liter'],
+      truc: 'Gaat het om de rand (hek, lint, plint) of om wat je bedekt (gras, tegels, verf)? Maak een schetsje en zet alle maten erbij, ook die je eerst moet uitrekenen.'
     },
     gemiddelde: {
       titel: 'Het gemiddelde',

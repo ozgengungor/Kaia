@@ -1532,6 +1532,206 @@ const Rekensommen = (() => {
       L('verhoudingen', 'deel_geheel', '1S', 'functioneel', 'problemen oplossen waarin de relatie niet direct te leggen is', 37, true)]
   };
 
+  /* ------------------------------------------------------------------ */
+  /*  📐 Omtrek en oppervlakte (vanaf MEETKUNDE_VANAF)                   */
+  /* ------------------------------------------------------------------ */
+  // Vanaf 29 december elke dag één extra som over omtrek en oppervlakte, op
+  // IEP-niveau: terugrekenen, samengestelde figuren, driehoeken, een pad om
+  // een zwembad, tegels, kosten per m² en de vraag of het om de rand of om de
+  // binnenkant gaat. Bij elke som hoort een tekening met maten (figuur), zoals
+  // op de toets. Coördinaten in meters (of cm), y naar beneden; de zijden van
+  // een vorm met de klok mee, dan staat een maat met kant 1 aan de buitenkant.
+  const rh = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+  const zijden = (p, teksten) => teksten.map((tekst, i) => (tekst ? { a: p[i], b: p[(i + 1) % p.length], tekst } : null)).filter(Boolean);
+
+  const MEETKUNDE = [
+    // 0. Terugrekenen vanuit de oppervlakte (en soms daarna de omtrek).
+    (r) => {
+      const b = r.getal(4, 9), l = r.getal(b + 2, 15), opp = l * b, v = r.getal(0, 1);
+      const [ding, lw, e] = r.kies([['moestuin', 'de', 'e'], ['speelveld', 'het', ''], ['terras', 'het', '']]);
+      const p = rh(0, 0, l, b);
+      const Lw = lw[0].toUpperCase() + lw.slice(1);
+      return {
+        vraag: `Een rechthoekig${e} ${ding} heeft een oppervlakte van ${opp} m². ${Lw} ${ding} is ${b} meter breed. ${v ? `Hoeveel meter is de omtrek van ${lw} ${ding}?` : `Hoe lang is ${lw} ${ding}?`}`,
+        antwoord: v ? 2 * (l + b) : l,
+        na: 'm',
+        figuur: { vormen: [{ punten: p }], maten: zijden(p, ['? m', '', '', `${b} m`]), binnen: [{ x: l / 2, y: b / 2, tekst: `${opp} m²` }] },
+        uitleg: `Oppervlakte = lengte × breedte, dus lengte = oppervlakte : breedte = ${opp} : ${b} = ${l} m.${v ? ` De omtrek is de rand: ${l} + ${b} + ${l} + ${b} = ${2 * (l + b)} m.` : ''}`
+      };
+    },
+    // 1. Terugrekenen vanuit de omtrek.
+    (r) => {
+      const l = r.getal(8, 20), b = r.getal(3, l - 2), omtrek = 2 * (l + b), v = r.getal(0, 1);
+      const ding = r.kies(['voetbalveldje', 'hondenren', 'zandbak']);
+      const p = rh(0, 0, l, b);
+      return {
+        vraag: `Om een rechthoekig ${ding} staat een hek van ${omtrek} meter, helemaal rond. Het ${ding} is ${l} meter lang. ${v ? `Hoeveel m² is het ${ding}?` : 'Hoe breed is het?'}`,
+        antwoord: v ? l * b : b,
+        na: v ? 'm²' : 'm',
+        figuur: { vormen: [{ punten: p }], maten: zijden(p, ['', '? m', `${l} m`, '']), binnen: [{ x: l / 2, y: b / 2, tekst: `omtrek ${omtrek} m` }] },
+        uitleg: `Het hek gaat langs twee lange en twee korte kanten. Eén lange en één korte kant samen is de helft: ${omtrek} : 2 = ${l + b} m. De breedte is dus ${l + b} − ${l} = ${b} m.${v ? ` Oppervlakte = ${l} × ${b} = ${l * b} m².` : ''} Pas op: ${omtrek} − ${l} is niet goed, want de lengte zit er twee keer in.`
+      };
+    },
+    // 2. De omtrek van een L-vorm: even groot als die van de hele rechthoek.
+    (r) => {
+      const l = r.getal(8, 14), b = r.getal(6, 10), el = r.getal(2, l - 4), eb = r.getal(2, b - 3);
+      const p = [[0, 0], [l - el, 0], [l - el, eb], [l, eb], [l, b], [0, b]];
+      const ding = r.kies([['een kamer', 'Langs alle muren komt een plint'], ['een tuin', 'Om de hele tuin komt een heg'], ['een zwembad', 'Langs de hele rand komen tegels van één meter']]);
+      return {
+        vraag: `De tekening hoort bij ${ding[0]} in de vorm van een L. ${ding[1]}. Hoeveel meter is de omtrek?`,
+        antwoord: 2 * (l + b),
+        na: 'm',
+        figuur: { vormen: [{ punten: p }], maten: [...zijden(p, ['', `${eb} m`, '', '', `${l} m`, `${b} m`]), { a: p[2], b: p[3], tekst: `${el} m`, kant: -1 }] },
+        uitleg: `Twee zijden hebben geen maat. Boven: ${l} − ${el} = ${l - el} m. Rechts: ${b} − ${eb} = ${b - eb} m. Alle zes zijden samen: ${l - el} + ${eb} + ${el} + ${b - eb} + ${l} + ${b} = ${2 * (l + b)} m. Handig om te weten: dat is even veel als de omtrek van de hele rechthoek van ${l} bij ${b} m, want de randjes van de inham zijn samen even lang als het stuk dat eruit is.`
+      };
+    },
+    // 3. Driehoek: de helft van de rechthoek eromheen.
+    (r) => {
+      const v = r.getal(0, 1), h = r.getal(4, 10);
+      let b = r.getal(3, 9);
+      if ((b * h) % 2) b += 1;
+      const t = r.getal(1, b - 1);
+      const p = v ? [[t, 0], [b, h], [0, h]] : [[0, 0], [b, h], [0, h]];
+      const [vraag, na] = v
+        ? [`Een vlag voor het schoolfeest is een driehoek. De onderkant is ${b * 10} cm en de driehoek is ${h * 10} cm hoog. Hoeveel cm² stof is er nodig voor één vlag?`, 'cm²']
+        : [`Het zeil van een bootje is een rechthoekige driehoek. De onderkant is ${b} m en de rechte kant is ${h} m hoog. Hoeveel m² zeil is dat?`, 'm²'];
+      const k = v ? 10 : 1, e = v ? 'cm' : 'm';
+      return {
+        vraag, antwoord: (b * k * h * k) / 2, na,
+        figuur: v
+          ? { vormen: [{ punten: p }, { punten: [[t, 0], [t, h]], stippel: true }], maten: [{ a: [b, h], b: [0, h], tekst: `${b * k} ${e}` }, { a: [t, 0], b: [t, h], tekst: `${h * k} ${e}` }] }
+          : { vormen: [{ punten: p }], maten: zijden(p, ['', `${b * k} ${e}`, `${h * k} ${e}`]) },
+        uitleg: `Een driehoek is precies de helft van de rechthoek eromheen. Die rechthoek is ${b * k} × ${h * k} = ${nl(b * k * h * k)} ${e}². De helft is ${nl(b * k * h * k)} : 2 = ${nl((b * k * h * k) / 2)} ${e}². ${v ? 'Gebruik de hoogte (het stippellijntje), niet een schuine zijde.' : 'Vergeet niet te delen door 2.'}`
+      };
+    },
+    // 4. Huisvorm: rechthoek met een driehoek erop (soms met een deur eruit).
+    (r) => {
+      const w = r.getal(4, 9), hh = r.getal(3, 5), v = r.getal(0, 1);
+      let t = r.getal(2, 4);
+      if ((w * t) % 2) t += 1;
+      const opp = w * hh + (w * t) / 2, antwoord = v ? opp - 2 : opp;
+      const p = [[0, t], [w / 2, 0], [w, t], [w, t + hh], [0, t + hh]];
+      const vormen = [{ punten: p }, { punten: [[0, t], [w, t]], stippel: true }, { punten: [[w / 2, 0], [w / 2, t]], stippel: true }];
+      if (v) vormen.push({ punten: rh(w / 2 - 0.5, t + hh - 2, 1, 2), lijn: true });
+      return {
+        vraag: `De voorkant van een schuur heeft de vorm van een huisje: een rechthoek van ${w} m breed en ${hh} m hoog, met daarop een driehoek van ${t} m hoog. ${v ? 'In de voorkant zit een deur van 1 m breed en 2 m hoog. De voorkant wordt geverfd, de deur niet. Hoeveel m² moet er geverfd worden?' : 'Hoeveel m² is de voorkant?'}`,
+        antwoord, na: 'm²',
+        figuur: { vormen, maten: [{ a: [w, t + hh], b: [0, t + hh], tekst: `${w} m` }, { a: [0, t + hh], b: [0, t], tekst: `${hh} m` }, { a: [w / 2, 0], b: [w / 2, t], tekst: `${t} m` }] },
+        uitleg: `Splits de vorm in stukken. Rechthoek: ${w} × ${hh} = ${w * hh} m². Driehoek: ${w} × ${t} : 2 = ${(w * t) / 2} m². Samen ${opp} m².${v ? ` De deur is 1 × 2 = 2 m², die gaat eraf: ${opp} − 2 = ${antwoord} m².` : ''}`
+      };
+    },
+    // 5. Een pad om een zwembad, of gras om een vijver: groot min klein.
+    (r) => {
+      const v = r.getal(0, 1);
+      if (!v) {
+        const l = r.getal(6, 12), b = r.getal(3, 6), pad = r.kies([1, 1, 2]);
+        const L = l + 2 * pad, B = b + 2 * pad, antwoord = L * B - l * b;
+        const binnen = rh(pad, pad, l, b);
+        return {
+          vraag: `Om een zwembad van ${l} bij ${b} meter komt een tegelpad van ${pad} meter breed, aan alle kanten. Hoeveel m² is het pad?`,
+          antwoord, na: 'm²',
+          figuur: { vormen: [{ punten: rh(0, 0, L, B) }, { punten: binnen, gat: true }], binnen: [{ x: L / 2, y: B / 2, tekst: `zwembad ${l} × ${b} m` }, { x: L / 2, y: B - pad / 2, tekst: `pad ${pad} m` }] },
+          uitleg: `Zwembad met pad samen: ${l} + ${pad} + ${pad} = ${L} m lang en ${b} + ${pad} + ${pad} = ${B} m breed, dus ${L} × ${B} = ${L * B} m². Haal het zwembad eraf: ${l} × ${b} = ${l * b} m². Het pad is ${L * B} − ${l * b} = ${antwoord} m². Let op: het pad zit aan twee kanten, dus er komt ${2 * pad} m bij de lengte, niet ${pad} m.`
+        };
+      }
+      const L = r.getal(10, 16), B = r.getal(6, 10), el = r.getal(2, 4), eb = r.getal(2, 3);
+      const vijver = rh(r.getal(2, L - el - 2), r.getal(1, B - eb - 1), el, eb);
+      const p = rh(0, 0, L, B);
+      return {
+        vraag: `Een tuin van ${L} bij ${B} meter is helemaal gras, behalve een vijver van ${el} bij ${eb} meter. Er komen ook twee bankjes in de tuin. Hoeveel m² gras is er?`,
+        antwoord: L * B - el * eb, na: 'm²',
+        figuur: { vormen: [{ punten: p }, { punten: vijver, gat: true }], maten: [...zijden(p, ['', '', `${L} m`, `${B} m`]), { a: vijver[0], b: vijver[1], tekst: `${el} m` }, { a: vijver[3], b: vijver[0], tekst: `${eb} m` }], binnen: [{ x: vijver[0][0] + el / 2, y: vijver[0][1] + eb / 2, tekst: 'vijver' }] },
+        uitleg: `Hele tuin: ${L} × ${B} = ${L * B} m². Vijver: ${el} × ${eb} = ${el * eb} m². Gras: ${L * B} − ${el * eb} = ${L * B - el * eb} m². De bankjes doen er niet toe.`
+      };
+    },
+    // 6. Tegels: eerst cm en m gelijk maken.
+    (r) => {
+      const [cm, m] = r.kies([[50, 0.5], [50, 0.5], [25, 0.25], [20, 0.2]]);
+      const l = m === 0.5 ? r.getal(6, 14) / 2 : r.getal(2, 4), b = m === 0.5 ? r.getal(4, Math.max(5, l * 2 - 1)) / 2 : r.getal(2, l);
+      const nl1 = Math.round(l / m), nb = Math.round(b / m), p = rh(0, 0, l, b);
+      const ruimte = r.kies(['De vloer van een badkamer', 'Een terras', 'De vloer van een gang']);
+      return {
+        vraag: `${ruimte} is ${nl(l)} m lang en ${nl(b)} m breed. Er komen vierkante tegels van ${cm} bij ${cm} cm op. Hoeveel tegels zijn er nodig?`,
+        antwoord: nl1 * nb, na: 'tegels',
+        figuur: { vormen: [{ punten: p }, { punten: rh(0, 0, m, m), lijn: true }], maten: zijden(p, ['', '', `${nl(l)} m`, `${nl(b)} m`]) },
+        uitleg: `${cm} cm = ${nl(m)} m. In de lengte passen ${nl(l)} : ${nl(m)} = ${nl1} tegels, in de breedte ${nl(b)} : ${nl(m)} = ${nb} tegels. Samen ${nl1} × ${nb} = ${nl1 * nb} tegels. (Of: in 1 m² passen ${Math.round(1 / (m * m))} tegels, en de vloer is ${nl(l * b)} m².)`
+      };
+    },
+    // 7. Kosten: per m² (oppervlakte) of per meter (omtrek).
+    (r) => {
+      const v = r.getal(0, 1);
+      if (!v) {
+        const l = r.getal(4, 9), b = r.getal(3, 6), prijs = r.kies([7.5, 12.5, 8, 15, 6.5]), p = rh(0, 0, l, b);
+        return {
+          vraag: `Een grasveldje van ${l} bij ${b} meter krijgt kunstgras. Kunstgras kost ${euro(prijs).replace(' ', '\u00a0')} per m². Hoeveel kost het kunstgras voor het hele veldje?`,
+          antwoord: l * b * prijs, voor: '€',
+          figuur: { vormen: [{ punten: p }], maten: zijden(p, ['', '', `${l} m`, `${b} m`]) },
+          uitleg: `Per m² betalen, dus eerst de oppervlakte: ${l} × ${b} = ${l * b} m². Dan ${l * b} × ${euro(prijs)} = ${euro(l * b * prijs)}.`
+        };
+      }
+      const l = r.getal(4, 8), b = r.getal(3, 6), prijs = r.kies([2, 3, 4, 2.5]), lengte = 2 * (l + b) - 1, p = rh(0, 0, l, b);
+      return {
+        vraag: `Een kamer is ${l} m lang en ${b} m breed. Langs alle muren komt een plint, behalve bij de deur. De deur is 1 m breed. Een plint kost ${euro(prijs).replace(' ', '\u00a0')} per meter. Hoeveel kosten de plinten?`,
+        antwoord: lengte * prijs, voor: '€',
+        figuur: { vormen: [{ punten: p }], maten: zijden(p, ['', '', `${l} m`, `${b} m`]), binnen: [{ x: l / 2, y: b / 2, tekst: 'deur 1 m' }] },
+        uitleg: `Een plint gaat langs de rand, dus eerst de omtrek: ${l} + ${b} + ${l} + ${b} = ${2 * (l + b)} m. Bij de deur niet: ${2 * (l + b)} − 1 = ${lengte} m. Dan ${lengte} × ${euro(prijs)} = ${euro(lengte * prijs)}.`
+      };
+    },
+    // 8. Omtrek of oppervlakte? Kies het antwoord met het goede getal én de goede maat.
+    (r) => {
+      const situaties = [
+        { rand: true, e: 'cm', tekst: (a, b) => `Noor plakt een lint rond een prikbord van ${a} bij ${b} cm. Hoeveel lint is er nodig?` },
+        { rand: true, e: 'm', tekst: (a, b) => `Om een moestuin van ${a} bij ${b} m komt gaas tegen de konijnen. Hoeveel gaas is er nodig?` },
+        { rand: true, e: 'cm', tekst: (a, b) => `Om een schilderij van ${a} bij ${b} cm komt een lijst. Hoe lang is de lijst samen?` },
+        { rand: false, e: 'm', tekst: (a, b) => `Op een grasveld van ${a} bij ${b} m wordt graszaad gestrooid. Hoe groot is het stuk dat ingezaaid wordt?` },
+        { rand: false, e: 'm', tekst: (a, b) => `Een kamer van ${a} bij ${b} m krijgt een nieuwe vloer. Hoeveel vloer is er nodig?` },
+        { rand: false, e: 'cm', tekst: (a, b) => `Een tafelblad van ${a} bij ${b} cm wordt helemaal beplakt met plakfolie. Hoeveel folie is er nodig?` }
+      ];
+      const s = r.kies(situaties);
+      const a = s.e === 'cm' ? r.getal(4, 9) * 10 : r.getal(5, 12);
+      let b = s.e === 'cm' ? r.getal(2, a / 10 - 1) * 10 : r.getal(3, a - 1);
+      if (2 * (a + b) === a * b) b -= 1;
+      const om = 2 * (a + b), opp = a * b, e = s.e;
+      const goed = s.rand ? `${nl(om)} ${e}` : `${nl(opp)} ${e}²`;
+      const fout = s.rand ? [`${nl(opp)} ${e}²`, `${nl(a + b)} ${e}`, `${nl(om)} ${e}²`] : [`${nl(om)} ${e}`, `${nl(opp)} ${e}`, `${nl(a + b)} ${e}²`];
+      const { opties, goed: plek } = meerkeuze(r, goed, fout);
+      return {
+        vraag: s.tekst(a, b), opties, goed: plek,
+        figuur: { vormen: [{ punten: rh(0, 0, a, b) }], maten: zijden(rh(0, 0, a, b), ['', '', `${a} ${e}`, `${b} ${e}`]) },
+        uitleg: s.rand
+          ? `Dit gaat om de rand eromheen: de omtrek. ${a} + ${b} + ${a} + ${b} = ${nl(om)} ${e}. Een lengte meet je in ${e}, niet in ${e}².`
+          : `Dit gaat om wat je bedekt: de oppervlakte. ${a} × ${b} = ${nl(opp)} ${e}². Een oppervlakte meet je in ${e}² (vierkante ${e === 'm' ? 'meter' : 'centimeter'}).`
+      };
+    },
+    // 9. Zelfde omtrek, andere oppervlakte.
+    (r) => {
+      const omtrek = r.kies([20, 24, 28, 32, 36]), s = omtrek / 4, k = r.getal(2, Math.min(4, s - 1)), l = s + k, b = s - k;
+      const [een, twee] = r.schud(NAMEN).slice(0, 2);
+      return {
+        vraag: `${een} en ${twee} hebben allebei ${omtrek} meter hek voor een konijnenren. ${een} maakt een vierkante ren. ${twee} maakt een rechthoekige ren van ${l} meter lang. Ze gebruiken allebei al het hek. Hoeveel m² is de ren van ${een} groter?`,
+        antwoord: s * s - l * b, na: 'm²',
+        figuur: { vormen: [{ punten: rh(0, 0, s, s) }, { punten: rh(s + 2, s - b, l, b) }], maten: [{ a: [s, s], b: [0, s], tekst: '? m' }, { a: [s + 2 + l, s], b: [s + 2, s], tekst: `${l} m` }], binnen: [{ x: s / 2, y: s / 2, tekst: een }, { x: s + 2 + l / 2, y: s - b / 2, tekst: twee }] },
+        uitleg: `${een}: vier even lange zijden, ${omtrek} : 4 = ${s} m. Oppervlakte ${s} × ${s} = ${s * s} m². ${twee}: lengte + breedte = ${omtrek} : 2 = ${omtrek / 2} m, dus de breedte is ${omtrek / 2} − ${l} = ${b} m. Oppervlakte ${l} × ${b} = ${l * b} m². Verschil: ${s * s} − ${l * b} = ${s * s - l * b} m². Zelfde omtrek betekent dus niet zelfde oppervlakte.`
+      };
+    }
+  ];
+  const MK_FORMULE = 'formules gebruiken bij berekenen van oppervlakte en inhoud van eenvoudige figuren';
+  const MK_FIGUREN = 'omtrek en oppervlakte bepalen/berekenen van figuren (ook niet rechthoekige) via (globaal) rekenen';
+  const MEETKUNDE_NIVEAUS = [
+    L('meten_meetkunde', 'oppervlakte', '1S', 'functioneel', MK_FORMULE, 44),
+    L('meten_meetkunde', 'omtrek', '1S', 'paraat', MK_FIGUREN, 44, true),
+    L('meten_meetkunde', 'omtrek', '1S', 'paraat', MK_FIGUREN, 44),
+    L('meten_meetkunde', 'oppervlakte', '1S', 'functioneel', MK_FORMULE, 44),
+    L('meten_meetkunde', 'oppervlakte', '1S', 'paraat', MK_FIGUREN, 44),
+    L('meten_meetkunde', 'oppervlakte', '1S', 'paraat', MK_FIGUREN, 44),
+    L('meten_meetkunde', 'oppervlakte', '1S', 'functioneel', 'samenhang tussen (standaard)maten ook door terugrekenen, in complexere situaties en ook met decimale getallen', 43, true),
+    L('meten_meetkunde', 'oppervlakte', '1S', 'functioneel', MK_FORMULE, 44, true),
+    L('meten_meetkunde', 'omtrek', '1F', 'paraat', 'omtrek en oppervlakte berekenen van rechthoekige figuren', 44),
+    L('meten_meetkunde', 'oppervlakte', '1S', 'functioneel', MK_FORMULE, 44, true)
+  ];
+  // De volgorde over de dagen: zo komen moeilijke en makkelijkere om en om.
+  const MEETKUNDE_VOLGORDE = [2, 0, 5, 8, 3, 7, 1, 4, 9, 6];
+
   // De sommen van één dag (dagNr begint bij 0). Altijd dezelfde voor die dag.
   // Per domein eerst de gewone som, dan een moeilijkere in de stijl van de
   // IEP-doorstroomtoets. De gewone sommen hebben hun eigen generator, zodat
@@ -1575,11 +1775,20 @@ const Rekensommen = (() => {
         iep[i],
         ...(rol === 1 ? [{ domein: domein.naam, plus: true, maker: { lijst: 'plus', index }, ...plus[index](rPlus) }] : [])
       ];
-    });
+    }).concat(dagNr >= MEETKUNDE_VANAF ? [meetkundeSom(dagNr)] : []);
+  }
+
+  // De 📐-som van een dag: altijd achteraan, zodat de nummers van de andere
+  // sommen (en dus oude antwoorden en herhalingen) niet verschuiven.
+  function meetkundeSom(dagNr) {
+    const index = MEETKUNDE_VOLGORDE[(dagNr - MEETKUNDE_VANAF) % MEETKUNDE_VOLGORDE.length];
+    const r = generator(20261020 + dagNr * 7919 + 3 * 104729);
+    return { domein: 'Meetkunde en verbanden', meetkunde: true, maker: { lijst: 'meetkunde', index }, ...MEETKUNDE[index](r) };
   }
   const MINDER_VANAF = 27;   // dag-index 27 = 16 november 2026
   const PLUS_VANAF = 48;     // dag-index 48 = 7 december 2026
   const VERHAAL_VANAF = 68;  // dag-index 68 = 27 december 2026
+  const MEETKUNDE_VANAF = 70; // dag-index 70 = 29 december 2026
 
   // Een getypt antwoord lezen: "3,5", "3.5", "4.678", "€ 12,50" en "−7" mogen.
   function leesGetal(tekst) {
@@ -1595,7 +1804,7 @@ const Rekensommen = (() => {
     return getal !== null && Math.abs(getal - som.antwoord) < 1e-6;
   }
 
-  return { vanDag, leesGetal, klopt, nl, aantalDomeinen: DOMEINEN.length, niveaus: { verhaal: VERHAAL_NIVEAUS } };
+  return { vanDag, leesGetal, klopt, nl, aantalDomeinen: DOMEINEN.length, niveaus: { verhaal: VERHAAL_NIVEAUS, meetkunde: MEETKUNDE_NIVEAUS } };
 })();
 
 if (typeof module !== 'undefined') { module.exports = { Rekensommen }; }

@@ -99,6 +99,12 @@ const MOCHI = {
         minuten: 14,
         uitleg: 'Twaalf sommen: uit elk deel van de rekentoets een IEP-som, twee 🧱 basissommen en twee 🔥 plus-sommen met een extra stap.'
       },
+      // Vanaf 29 december elke dag een 📐-som over omtrek en oppervlakte erbij.
+      gericht: {
+        vanDag: 70,
+        minuten: 15,
+        uitleg: 'Dertien sommen: uit elk deel van de rekentoets een IEP-som, twee 🧱 basissommen, twee 🔥 plus-sommen en als laatste een 📐 som over omtrek en oppervlakte, met een tekening.'
+      },
       tip: 'Schrijf tussenstappen op een kladblaadje, net als bij de echte toets. Lees aan het eind de vraag nog een keer: wat moest je ook alweer uitrekenen?'
     },
     {

@@ -424,6 +424,21 @@ uitleg zegt ook welk gegeven je niet nodig had. De kale sommen blijven als
 De referentieniveaus van de verhaalsommen staan in `rekensommen.js`
 (`Rekensommen.niveaus.verhaal`). Dagen vóór 27 december zijn niet veranderd.
 
+### Vanaf 29 december: elke dag een 📐 som over omtrek en oppervlakte
+
+Vanaf dag 71 (`MEETKUNDE_VANAF` in `rekensommen.js`) komt er bij rekenen
+elke dag een dertiende som bij: **📐 Omtrek en oppervlakte**, op IEP-niveau en
+met een tekening met maten (`figuur`, getekend als SVG in `toetstraining.js`).
+Tien soorten, om en om: terugrekenen vanuit de oppervlakte of de omtrek, de
+omtrek van een L-vorm, een driehoek (de helft van de rechthoek), een huisvorm
+(rechthoek plus driehoek, soms met een deur eruit), een pad om een zwembad of
+gras om een vijver, tegels (eerst cm en m gelijk maken), kosten per m² of per
+meter plint, omtrek of oppervlakte kiezen (meerkeuze met het goede getal én de
+goede maat), en twee rennen met dezelfde omtrek maar een andere oppervlakte.
+De som staat altijd achteraan, zodat oude antwoorden hun nummer houden. De
+niveaus staan in `Rekensommen.niveaus.meetkunde`; bij een fout verschijnt de
+rekenkaart over omtrek en oppervlakte.
+
 ### Vanaf 7 december: alleen nog IEP-onderdelen, met Zinnen erbij
 
 De woordrij en hardop lezen (technisch lezen) komen niet op de
